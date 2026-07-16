@@ -1,11 +1,3 @@
----
-title: lexi
-summary: "A regex-based lexer for .NET, published as MSL.Lexi — declare a vocabulary of named regex patterns mapped to token ids, then scan source into tokens with maximal-munch."
-tags: [lexi, overview, lexer, tokenizer, regex, parsing, csharp, index]
-created: 2026-06-24
-status: draft
----
-
 # lexi
 
 `lexi` is a regex-based lexer, or tokenizer, for .NET, published to NuGet as `MSL.Lexi`. You declare a vocabulary of named regex patterns, each mapped to a `uint` token id, and the lexer scans source text left to right, emitting the next matching token. It is general-purpose; SQL is only one demonstration. It is built to feed simple recursive-descent parsers, and a math expression parser and a SQL-like predicate parser ship as samples.

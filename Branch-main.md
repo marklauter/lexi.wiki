@@ -1,13 +1,3 @@
----
-title: main branch
-summary: "The default branch: the published MSL.Lexi regex lexer with the VocabularyBuilder API, maximal-munch scanning, and math and predicate sample parsers, recently modernized to the analyzer-strict library pattern."
-tags: [lexi, branch, main, lexer, tokenizer, regex, csharp]
-created: 2026-06-24
-status: draft
-dotnet: [net10.0]
-build-status: builds
----
-
 # The `main` branch
 
 `main` is the default branch. It is a regex-driven, allocation-light lexer for .NET. You declare a vocabulary of `Match` and `Ignore` regex patterns mapped to `uint` token ids with `VocabularyBuilder`, then call `Lexer.NextMatch` to pull tokens left to right using maximal-munch — longest match, lowest index on a tie. It is built to feed simple recursive-descent parsers, demonstrated by the bundled math and predicate sample parsers and their REPLs.

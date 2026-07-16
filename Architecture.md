@@ -1,11 +1,3 @@
----
-title: Architecture
-summary: "The tokenization pipeline on main — a Source over the input, a Lexer that applies match and ignore Patterns with maximal-munch selection, the Symbol it emits, and the fluent VocabularyBuilder."
-tags: [lexi, concept, architecture, lexer, tokenizer, regex, csharp]
-created: 2026-06-24
-status: draft
----
-
 # Architecture
 
 `lexi` scans an input string into tokens one match at a time. Everything is built around `ref struct` value types, so scanning stays allocation-light. The pipeline is direct: the input string becomes a `Source`, the `Lexer` tests its patterns at the current offset and picks the best match, and it returns a `Symbol` wrapped in a `MatchResult` that carries the post-match `Source` for the next call. This page describes `main`. The span-first rework in flight on [[Branch-spike-span-first-lexer]] changes the internals of `Source`, `Symbol`, `Pattern`, and `Lexer`; that page carries the delta.

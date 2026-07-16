@@ -1,13 +1,3 @@
----
-title: spike/span-first-lexer branch
-summary: "The span-first rework in flight: Source over ReadOnlySpan<char>, Symbol as a plain record struct, allocation-free matching via Regex.EnumerateMatches, and a hardened ignore-skipping loop."
-tags: [lexi, branch, spike, span-first, lexer, tokenizer, regex, csharp]
-created: 2026-07-16
-status: draft
-dotnet: [net10.0]
-build-status: builds
----
-
 # The `spike/span-first-lexer` branch
 
 `spike/span-first-lexer` carries the span-first rework of the lexer core, 13 commits ahead of [[Branch-main]]. The commit history promotes it out of prototype ("span-first earns v3"), so it is slated to land on `main` as the next breaking change. The public `VocabularyBuilder` and `MatchResult` surfaces are unchanged; the rework is in the scanning types and the hot path.
