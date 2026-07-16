@@ -8,18 +8,19 @@ status: draft
 
 # lexi
 
-`lexi` is a regex-based lexer, or tokenizer, for .NET, published to NuGet as `MSL.Lexi`. You declare a vocabulary of named regex patterns, each mapped to an integer token id, and the lexer scans source text left to right, emitting the next matching token. It is general-purpose — SQL is only one demonstration — and is built to feed simple recursive-descent parsers, with a math expression parser and a SQL-like query parser shipped as samples.
+`lexi` is a regex-based lexer, or tokenizer, for .NET, published to NuGet as `MSL.Lexi`. You declare a vocabulary of named regex patterns, each mapped to a `uint` token id, and the lexer scans source text left to right, emitting the next matching token. It is general-purpose — SQL is only one demonstration — and is built to feed simple recursive-descent parsers, with a math expression parser and a SQL-like predicate parser shipped as samples.
 
-Unlike most of the projects in this collection, `lexi` is finished and published: it builds clean across three target frameworks, carries tests and CI, and uses `ref struct` value types throughout for allocation-light scanning.
+Unlike most of the projects in this collection, `lexi` is published and actively maintained: it builds clean, carries passing tests and CI, and a span-first rework of the core is in flight on a spike branch.
 
 ## Architecture
 
-[[Architecture]] describes the tokenization pipeline — the `Source` over the input, the `Lexer` that applies patterns with maximal-munch selection, the `Symbol` it emits, and the `VocabularyBuilder` that configures it.
+[[Architecture]] walks the tokenization pipeline type by type — how input text becomes a `Source`, how the `Lexer` selects the winning pattern, and how the `Symbol` it emits serves as the token. Start there before reading the core.
 
 ## Branches
 
-- [[Branch-main]] — the only branch: the published `MSL.Lexi` lexer with its `VocabularyBuilder` API and sample parsers.
+- [[Branch-main]] — the default branch: the `MSL.Lexi` lexer with its `VocabularyBuilder` API and sample parsers, freshly modernized to the analyzer-strict library pattern.
+- [[Branch-spike-span-first-lexer]] — the span-first rework of the scanning core, slated to land on `main` as the next breaking change.
 
 ## A note on state
 
-The project is finished and stable. [[Branch-main]] reports a verified `build-status` from `dotnet build` — it multi-targets net6.0, net7.0, and net8.0, and builds clean across all three. The package is `MSL.Lexi` v2.2.2, AOT-compatible and trimmable. The only loose end in source is a `// todo` noting the character-literal pattern does not yet handle escape sequences.
+The project is stable and moving. Both branches report a verified `build-status` from `dotnet build` — net10.0 with C# 14, clean, AOT-compatible and trimmable — and passing test suites. The published package is `MSL.Lexi` v2.2.2, which predates main's breaking analyzer-strict modernization; the span-first spike layers a second breaking rework on top, and the commit history slates the combination for the next major release. The only loose end in source is a `// todo` noting the character-literal pattern does not yet handle escape sequences.
