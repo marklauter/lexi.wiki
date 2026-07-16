@@ -8,7 +8,7 @@ status: draft
 
 # Architecture
 
-`lexi` scans an input string into tokens one match at a time. Everything is built around `ref struct` value types, so scanning stays allocation-light. The pipeline is direct: the input string becomes a `Source`, the `Lexer` tests its patterns at the current offset and picks the best match, and it returns a `Symbol` wrapped in a `MatchResult` that carries the post-match `Source` for the next call. This page describes `main`; the span-first rework in flight on [[Branch-spike-span-first-lexer]] changes the internals of `Source`, `Symbol`, `Pattern`, and `Lexer`, and that page carries the delta.
+`lexi` scans an input string into tokens one match at a time. Everything is built around `ref struct` value types, so scanning stays allocation-light. The pipeline is direct: the input string becomes a `Source`, the `Lexer` tests its patterns at the current offset and picks the best match, and it returns a `Symbol` wrapped in a `MatchResult` that carries the post-match `Source` for the next call. This page describes `main`. The span-first rework in flight on [[Branch-spike-span-first-lexer]] changes the internals of `Source`, `Symbol`, `Pattern`, and `Lexer`; that page carries the delta.
 
 ## The source
 
@@ -16,7 +16,7 @@ status: draft
 
 ## The lexer
 
-`Lexer` is the scanner (source: [Lexer.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Lexer.cs)). It holds match patterns and ignore patterns. `NextMatch` first advances past any ignored span — whitespace, comments — with a single pass over the ignore patterns, then applies the Dragon-book maximal-munch rule: it runs every match pattern at the offset and picks the best with `CompareAndSwap`, where the longest match wins and ties break to the lowest pattern index.
+`Lexer` is the scanner (source: [Lexer.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Lexer.cs)). It holds match patterns and ignore patterns. `NextMatch` first advances past any ignored span (whitespace, comments) with a single pass over the ignore patterns. It then applies the Dragon-book maximal-munch rule: every match pattern runs at the offset, `CompareAndSwap` keeps the best, the longest match wins, and ties break to the lowest pattern index.
 
 ## Patterns and tokens
 
@@ -26,4 +26,4 @@ status: draft
 
 ## Building a vocabulary
 
-`VocabularyBuilder` is the fluent entry point (source: [VocabularyBuilder.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/VocabularyBuilder.cs)). `.Match(...)` and `.Ignore(...)` register patterns from a string, a `Regex`, or a prebuilt `Pattern[]`, and `.Build()` produces a configured `Lexer`. Reusable regexes — identifier, integer, float, scientific, string and char literals, whitespace, newline — live in `CommonPatterns`, all source-generated with `[GeneratedRegex]` (source: [CommonPatterns.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/CommonPatterns.cs)).
+`VocabularyBuilder` is the fluent entry point (source: [VocabularyBuilder.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/VocabularyBuilder.cs)). `.Match(...)` and `.Ignore(...)` register patterns from a string, a `Regex`, or a prebuilt `Pattern[]`, and `.Build()` produces a configured `Lexer`. Reusable regexes live in `CommonPatterns`, all source-generated with `[GeneratedRegex]`: identifier, integer, float, scientific, string and char literals, whitespace, newline (source: [CommonPatterns.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/CommonPatterns.cs)).
