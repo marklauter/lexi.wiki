@@ -1,5 +1,3 @@
-![lexi](https://raw.githubusercontent.com/marklauter/lexi/main/images/lexi.png "lexi")
-
 # lexi
 
 `lexi` is a regex-based lexer, or tokenizer, for .NET, published to NuGet as `MSL.Lexi`. You declare a vocabulary of named regex patterns, each mapped to a `uint` token id, and the lexer scans source text left to right, emitting the next matching token. It is general-purpose; SQL is only one demonstration. It is built to feed simple recursive-descent parsers, and a math expression parser and a SQL-like predicate parser ship as samples.
