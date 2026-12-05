@@ -1,11 +1,21 @@
-### lexi
-
 - [Home](Home)
 
-### Concepts
+### Getting started
+
+- [Getting started](Getting-Started)
+
+### Using Lexi
+
+- [Vocabulary](Vocabulary)
+- [Lexing](Lexing)
+- [Upgrading](Upgrading)
+
+### Samples
+
+- [Math](Sample-Math)
+- [Predicate](Sample-Predicate)
+
+### Internals
 
 - [Architecture](Architecture)
-
-### Branches
-
-- [main](Branch-main)
+- [Development](Development)

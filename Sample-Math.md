@@ -1,0 +1,162 @@
+The Math sample parses arithmetic expressions into an expression tree and evaluates them. It lives in [samples/Math](https://github.com/marklauter/lexi/tree/main/samples/Math): the `Math.Parsing` library, its tests, and the `Math.REPL` console app.
+
+## Grammar
+
+From [Parser.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/Parser.cs):
+
+```
+expression := term
+term       := factor (("+" | "-") factor)*
+factor     := value (("*" | "/" | "%") value)*
+value      := "-"* (number | "(" term ")")
+number     := integer | floating-point | scientific-notation
+```
+
+`*`, `/`, and `%` bind tighter than `+` and `-`; both levels associate left. After the expression the parser requires end of source.
+
+## Vocabulary
+
+From [ServiceCollectionExtensions.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/ServiceCollectionExtensions.cs):
+
+```csharp
+var builder = VocabularyBuilder
+    .Create(RegexOptions.CultureInvariant)
+    // Unsigned literals: CommonPatterns' numeric literals take a leading minus, which would lex "1-2" as
+    // "1" and "-2". Here minus is always an operator, and the parser handles unary minus.
+    .Match(@"\d+", TokenIds.INTEGER_LITERAL)
+    .Match(@"\d+\.\d+", TokenIds.FLOATING_POINT_LITERAL)
+    .Match(@"\d+(?:\.\d+)?[eE][+\-]?\d+", TokenIds.SCIENTIFIC_NOTATION_LITERAL)
+    .Match(@"\+", TokenIds.ADD)
+    .Match("-", TokenIds.SUBTRACT)
+    .Match(@"\*", TokenIds.MULTIPLY)
+    .Match("/", TokenIds.DIVIDE)
+    .Match("%", TokenIds.MODULUS)
+    .Match(@"\(", TokenIds.OPEN_PARENTHESIS)
+    .Match(@"\)", TokenIds.CLOSE_PARENTHESIS)
+    .Ignore(CommonPatterns.Whitespace())
+    .Ignore(CommonPatterns.NewLine());
+```
+
+- The numeric patterns are unsigned, so `-` always lexes as `SUBTRACT` and `1-2` is a subtraction.
+- `1.5` matches both the integer pattern (`1`) and the floating-point pattern (`1.5`); the longer match wins.
+- Operator and parenthesis token ids are their character codes, such as `ADD = '+'` (source: [TokenIds.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/TokenIds.cs)).
+
+`AddParser` registers the `Lexer` as a singleton and `Parser` as transient.
+
+## Parser
+
+`Parser` is recursive descent, one method per grammar rule. Each method takes the position to start from and returns a `ParseResult`, a ref struct that pairs the parsed `Expression` with the `MatchResult` of its last token. `ParseTerm` and `ParseFactor` read one token ahead to find an operator. When the token is not one they handle, they return the earlier `MatchResult`, and the caller lexes that token again. `ParseTerm` builds a left-associative chain of `+` and `-`:
+
+```csharp
+private ParseResult ParseTerm(Source script)
+{
+    var left = ParseFactor(script);
+
+    var matchResult = left.MatchResult;
+    matchResult = lexer.NextMatch(matchResult);
+
+    while (matchResult.Symbol.IsOperator()
+        && matchResult.Symbol.IsTerm())
+    {
+        var right = ParseFactor(matchResult.Source);
+
+        left = new(
+            new BinaryOperation(
+            left.Expression,
+            right.Expression,
+            matchResult.Symbol.TokenId),
+            right.MatchResult);
+
+        matchResult = lexer.NextMatch(right.MatchResult);
+    }
+
+    return left;
+}
+```
+
+`ParseFactor` has the same shape for `*`, `/`, and `%`.
+
+`ParseValue` handles unary minus. It folds a run of `-` into one flag in a loop, applies the sign to a number literal, and wraps a negated group in `Negation`:
+
+```csharp
+private ParseResult ParseValue(Source source)
+{
+    var matchResult = lexer.NextMatch(source);
+
+    // Unary minus: fold a run of signs into one, in a loop, so a long run can't exhaust the stack.
+    var negative = false;
+    while (matchResult.Symbol.TokenId == TokenIds.SUBTRACT)
+    {
+        negative = !negative;
+        matchResult = lexer.NextMatch(matchResult);
+    }
+
+    if (matchResult.Symbol.IsNumericLiteral())
+    {
+        return new(ParseNumber(in matchResult, negative), matchResult);
+    }
+
+    if (matchResult.Symbol.IsOpenCircumfixDelimiter())
+    {
+        var term = ParseTerm(matchResult.Source);
+
+        matchResult = lexer.NextMatch(term.MatchResult);
+        if (matchResult.Symbol.IsCloseCircumfixDelimiter())
+        {
+            Expression group = new Group(term.Expression);
+            return new(negative ? new Negation(group) : group, matchResult);
+        }
+
+        throw Unexpected(in matchResult, "close parenthesis");
+    }
+
+    throw Unexpected(in matchResult, "number, minus or open parenthesis");
+}
+```
+
+An integer literal is parsed as a `long` magnitude before the sign is applied, so `-2147483648` fits in an `int` and `2147483648` throws `ParseException`. A floating-point or scientific literal that overflows to infinity, such as `1e999`, also throws `ParseException`.
+
+## Errors
+
+`UnexpectedTokenException` and `UnexpectedEndOfSourceException` derive from `ParseException`. The message quotes the token's text from the source span and its offset, so a lex error reports the offending character:
+
+```console
+math:> 1 - 2 @
+UnexpectedTokenException, unexpected token '@' at 6. expected operator or end of source.
+
+math:> 1e999
+ParseException, numeric literal '1e999' at 0 is out of range.
+```
+
+## Evaluation
+
+The tree is built from records deriving from `Expression`: `Number`, `BinaryOperation`, `Group`, and `Negation` (source: [Expressions](https://github.com/marklauter/lexi/tree/main/samples/Math/Math.Parsing/Expressions)). `Evaluate()` returns a `double`; `Print()` writes the tree to the console.
+
+## Running the REPL
+
+From the repository root:
+
+```console
+dotnet run --project samples/Math/Math.REPL
+```
+
+The REPL prints the tree and the result for each line; an empty line exits.
+
+```console
+math:> 2 * -(3 + 4)
+BinaryOperation
+Left
+   Integer: 2
+Op *
+Right
+   Negation
+      Group Expression
+         BinaryOperation
+         Left
+            Integer: 3
+         Op +
+         Right
+            Integer: 4
+-------------
+result:> -14
+```
