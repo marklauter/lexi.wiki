@@ -80,6 +80,36 @@ where
 └─ x = 1  Integer
 ```
 
+### Errors
+
+As in the Math sample, the exceptions derive from `ParseException`, and `ParseException.Offset` carries the offset. A [lex error](Lexing#lex-errors) reports the offending character. In the [parser](#parser), one helper, `Unexpected`, builds every token error, including tokens left over after the statement. The REPL echoes the line and puts a caret under the offset:
+
+```console
+predicate:> from Address where 42 = 5
+            from Address where 42 = 5
+                               ^
+            unexpected token '42' at 19. expected identifier or '('.
+
+predicate:> from Address where City @ 5
+            from Address where City @ 5
+                                    ^
+            unexpected token '@' at 24. expected comparison operator.
+
+predicate:> from Address where City =
+            from Address where City =
+                                     ^
+            unexpected end of source at 25. expected literal.
+```
+
+`ParseException` also reports a negative count:
+
+```console
+predicate:> from Address where City = 1 skip -1
+            from Address where City = 1 skip -1
+                                             ^
+            count '-1' at 33 is negative.
+```
+
 ## Vocabulary
 
 From [ServiceCollectionExtensions.cs](https://github.com/marklauter/lexi/blob/main/samples/Predicate/Predicate.Parsing/ServiceCollectionExtensions.cs):
@@ -143,33 +173,3 @@ var builder = VocabularyBuilder
 ## Parser
 
 `Parser` is recursive descent. `Parse` reads the `from` and `where` clauses, calls `ParseLogicalOr` for the condition, then reads the optional counts with `ParseCount`. `ParseLogicalOr`, `ParseLogicalAnd`, `ParseComparison`, and `ParseGroup` follow the grammar rules. As in the Math sample, each rule method returns a `ParseResult` that pairs the parsed expression with the `MatchResult` of its last token, and the caller continues from that `MatchResult`.
-
-## Errors
-
-As in the Math sample, the exceptions derive from `ParseException`, and `ParseException.Offset` carries the offset. A [lex error](Lexing#lex-errors) reports the offending character. One helper, `Unexpected`, builds every token error, including tokens left over after the statement. The REPL echoes the line and puts a caret under the offset:
-
-```console
-predicate:> from Address where 42 = 5
-            from Address where 42 = 5
-                               ^
-            unexpected token '42' at 19. expected identifier or '('.
-
-predicate:> from Address where City @ 5
-            from Address where City @ 5
-                                    ^
-            unexpected token '@' at 24. expected comparison operator.
-
-predicate:> from Address where City =
-            from Address where City =
-                                     ^
-            unexpected end of source at 25. expected literal.
-```
-
-`ParseException` also reports a negative count:
-
-```console
-predicate:> from Address where City = 1 skip -1
-            from Address where City = 1 skip -1
-                                             ^
-            count '-1' at 33 is negative.
-```

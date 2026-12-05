@@ -58,6 +58,22 @@ math:> 1 + 2.5
 = 3.5
 ```
 
+### Errors
+
+`UnexpectedTokenException` and `UnexpectedEndOfSourceException` derive from `ParseException`. The message quotes the token's text from the source span and its offset, and `ParseException.Offset` carries the offset (-1 when unknown). A [lex error](Lexing#lex-errors) reports the offending character. The REPL echoes the line and puts a caret under the offset:
+
+```console
+math:> 1 - 2 @
+       1 - 2 @
+             ^
+       unexpected token '@' at 6. expected operator or end of source.
+
+math:> 1e999
+       1e999
+       ^
+       numeric literal '1e999' at 0 is out of range.
+```
+
 ## Vocabulary
 
 From [ServiceCollectionExtensions.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/ServiceCollectionExtensions.cs):
@@ -159,22 +175,6 @@ private ParseResult ParseValue(Source source)
 ```
 
 An integer literal is parsed as a `long` magnitude before the sign is applied, so `-2147483648` fits in an `int` and `2147483648` throws `ParseException`. A floating-point or scientific literal that overflows to infinity, such as `1e999`, also throws `ParseException`.
-
-## Errors
-
-`UnexpectedTokenException` and `UnexpectedEndOfSourceException` derive from `ParseException`. The message quotes the token's text from the source span and its offset, and `ParseException.Offset` carries the offset (-1 when unknown). A [lex error](Lexing#lex-errors) reports the offending character. The REPL echoes the line and puts a caret under the offset:
-
-```console
-math:> 1 - 2 @
-       1 - 2 @
-             ^
-       unexpected token '@' at 6. expected operator or end of source.
-
-math:> 1e999
-       1e999
-       ^
-       numeric literal '1e999' at 0 is out of range.
-```
 
 ## Expression tree
 
