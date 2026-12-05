@@ -14,4 +14,4 @@
 
 ## A note on state
 
-`main` builds clean under `dotnet build` (net10.0 with C# 14, no warnings, AOT-compatible and trimmable) with passing test suites, verified 2026-12-05. The published package is `MSL.Lexi` v4.0.0. v4.0.0 matches only at the current offset, rejects `RightToLeft`, adds a match timeout, and drops the token id from `Ignore`. v3.0.0 shipped main's breaking analyzer-strict modernization together with the span-first rework merged from the spike branch.
+`main` builds clean under `dotnet build` (net10.0 with C# 14, no warnings, AOT-compatible and trimmable) with passing test suites, verified 2026-12-05. The published package is `MSL.Lexi` v4.0.0. v4.0.0 matches only at the current offset, rejects `RightToLeft`, adds a match timeout, and drops the token id from `Ignore`.
