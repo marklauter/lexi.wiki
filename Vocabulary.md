@@ -27,6 +27,7 @@ The full vocabularies are in the [Math sample](Sample-Math#vocabulary) and the [
 - `Regex(string pattern, uint tokenId)` and `Regex(Regex regex, uint tokenId)` add a regex pattern that produces a token.
 - `Literal(string text, uint tokenId)` adds a [literal pattern](#literal-patterns) that produces a token.
 - `Ignore(string pattern)` and `Ignore(Regex regex)` add a pattern for ignored text between tokens, such as whitespace or comments.
+- `IgnoreLiteral(string text)` adds a literal pattern to the ignore list.
 - `Match(Pattern[] patterns)` and `Ignore(Pattern[] patterns)` append prebuilt patterns. `Pattern.New` builds a regex pattern from a string, a string with `RegexOptions`, a string with `RegexOptions` and a timeout, or a `Regex`. `Pattern.Literal` builds a literal pattern from text, optionally ignoring case.
 - `Match(string, uint)` and `Match(Regex, uint)` are `[Obsolete]`; they were renamed to `Regex`.
 - `Ignore(string, uint)` and `Ignore(Regex, uint)` are `[Obsolete]`; the token id is unused.
@@ -45,6 +46,7 @@ A literal pattern matches its text exactly, with an ordinal comparison and no re
 - A builder created with `RegexOptions.IgnoreCase` makes its literals compare with `StringComparison.OrdinalIgnoreCase`. No other option applies to a literal, including `CultureInvariant`, so a literal folds case ordinally where a regex under the same builder may fold by culture.
 - Empty text throws `ArgumentException`, and null text throws `ArgumentNullException`.
 - Literals and regex patterns compete on equal terms: the longest match wins and a tie goes to the pattern registered first.
+- `IgnoreLiteral` skips its text wherever it starts, because ignore patterns run before match patterns. `IgnoreLiteral("rem")` also skips the start of `remainder`; use `Ignore(@"remb")` for a word.
 
 ## Anchoring
 

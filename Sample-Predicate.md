@@ -16,7 +16,7 @@ literal     = integer | float | scientific | string | char
             | "true" | "false" | "null" ;
 count       = integer ;  (* non-negative *)
 
-identifier  = ? CommonPatterns.Identifier ? ;
+identifier  = ? CommonPatterns.Identifier ? ;  (* except the keywords above, in any case *)
 integer     = ? CommonPatterns.IntegerLiteral ? ;
 float       = ? CommonPatterns.FloatingPointLiteral ? ;
 scientific  = ? CommonPatterns.ScientificNotationLiteral ? ;
@@ -87,41 +87,47 @@ From [ServiceCollectionExtensions.cs](https://github.com/marklauter/lexi/blob/ma
 ```csharp
 var builder = VocabularyBuilder
     .Create(RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)
-    .Regex(nameof(TokenIds.FROM), TokenIds.FROM)
-    .Regex(nameof(TokenIds.WHERE), TokenIds.WHERE)
-    .Regex(nameof(TokenIds.SKIP), TokenIds.SKIP)
-    .Regex(nameof(TokenIds.TAKE), TokenIds.TAKE)
-    .Regex(nameof(TokenIds.CONTAINS), TokenIds.CONTAINS)
-    .Regex("startswith|sw", TokenIds.STARTS_WITH)
-    .Regex("endswith|ew", TokenIds.ENDS_WITH)
-    .Regex(@"and|&&", TokenIds.LOGICAL_AND)
-    .Regex(@"or|\|\|", TokenIds.LOGICAL_OR)
-    // Keyword literals are registered before Identifier: they tie with the identifier pattern on length,
-    // and the lexer breaks length ties by lowest pattern index, so a keyword literal must come first to
-    // win. Without this, "true"/"false"/"null" lex as identifiers and never reach their literal arms.
-    .Regex("null|NULL", TokenIds.NULL_LITERAL)
-    .Regex(nameof(TokenIds.TRUE), TokenIds.TRUE)
-    .Regex(nameof(TokenIds.FALSE), TokenIds.FALSE)
+    // Every keyword and operator word is registered before Identifier: it ties with the identifier pattern
+    // on length, and the lexer breaks length ties by lowest pattern index, so the keyword must come first
+    // to win. Without this, "and", "true", "null" and the rest lex as identifiers.
+    .Literal("from", TokenIds.FROM)
+    .Literal("where", TokenIds.WHERE)
+    .Literal("skip", TokenIds.SKIP)
+    .Literal("take", TokenIds.TAKE)
+    .Literal("contains", TokenIds.CONTAINS)
+    .Literal("startswith", TokenIds.STARTS_WITH)
+    .Literal("sw", TokenIds.STARTS_WITH)
+    .Literal("endswith", TokenIds.ENDS_WITH)
+    .Literal("ew", TokenIds.ENDS_WITH)
+    .Literal("and", TokenIds.LOGICAL_AND)
+    .Literal("&&", TokenIds.LOGICAL_AND)
+    .Literal("or", TokenIds.LOGICAL_OR)
+    .Literal("||", TokenIds.LOGICAL_OR)
+    .Literal("null", TokenIds.NULL_LITERAL)
+    .Literal("true", TokenIds.TRUE)
+    .Literal("false", TokenIds.FALSE)
     .Regex(CommonPatterns.Identifier(), TokenIds.IDENTIFIER)
     .Regex(CommonPatterns.IntegerLiteral(), TokenIds.INTEGER_LITERAL)
     .Regex(CommonPatterns.FloatingPointLiteral(), TokenIds.FLOATING_POINT_LITERAL)
     .Regex(CommonPatterns.ScientificNotationLiteral(), TokenIds.SCIENTIFIC_NOTATION_LITERAL)
     .Regex(CommonPatterns.QuotedStringLiteral(), TokenIds.STRING_LITERAL)
     .Regex(CommonPatterns.CharacterLiteral(), TokenIds.CHAR_LITERAL)
-    .Regex(@"\(", TokenIds.OPEN_PARENTHESIS)
-    .Regex(@"\)", TokenIds.CLOSE_PARENTHESIS)
-    .Regex("==|=", TokenIds.EQUAL)
-    .Regex(">", TokenIds.GREATER_THAN)
-    .Regex(">=", TokenIds.GREATER_THAN_OR_EQUAL)
-    .Regex("<", TokenIds.LESS_THAN)
-    .Regex("<=", TokenIds.LESS_THAN_OR_EQUAL)
-    .Regex("!=", TokenIds.NOT_EQUAL)
+    .Literal("(", TokenIds.OPEN_PARENTHESIS)
+    .Literal(")", TokenIds.CLOSE_PARENTHESIS)
+    .Literal("=", TokenIds.EQUAL)
+    .Literal("==", TokenIds.EQUAL)
+    .Literal(">", TokenIds.GREATER_THAN)
+    .Literal(">=", TokenIds.GREATER_THAN_OR_EQUAL)
+    .Literal("<", TokenIds.LESS_THAN)
+    .Literal("<=", TokenIds.LESS_THAN_OR_EQUAL)
+    .Literal("!=", TokenIds.NOT_EQUAL)
     .Ignore(CommonPatterns.Whitespace())
     .Ignore(CommonPatterns.NewLine());
 ```
 
-- [`IgnoreCase`](Vocabulary#regex-options) applies to the string patterns, so `nameof(TokenIds.FROM)` (`"FROM"`) matches `from`. The `CommonPatterns` regexes keep their own options.
-- Every keyword and keyword literal is registered before `Identifier`, so it wins a tie on length; see [Vocabulary](Vocabulary#choosing-between-matches).
+- Keywords, operators, and parentheses are [literals](Vocabulary#literal-patterns); `and|&&` becomes two literals with one token id. Only identifiers and literal values use regex.
+- [`IgnoreCase`](Vocabulary#regex-options) makes the literals case-insensitive, so `"from"` matches `FROM`. The `CommonPatterns` regexes keep their own options.
+- Every keyword and operator word is registered before `Identifier`, so it wins a tie on length; see [Vocabulary](Vocabulary#choosing-between-matches).
 - `>` and `>=` are separate patterns; the longer match wins, so their order does not matter.
 - The numeric literals come from `CommonPatterns` and keep their leading minus, so `-5` is one literal. The grammar has no arithmetic, so minus never needs to be an operator. A negative `skip` or `take` count lexes as an integer and the parser rejects it.
 

@@ -78,7 +78,7 @@ Breaking and behavior changes between major versions, oldest first.
 
 ### Literal patterns
 
-- New: `VocabularyBuilder.Literal(string, uint)` and `Pattern.Literal` match text exactly without a regex. An escaped operator such as `.Match(@"\+", ADD)` can become `.Literal("+", ADD)`; see [Vocabulary](Vocabulary#literal-patterns).
+- New: `VocabularyBuilder.Literal(string, uint)`, `VocabularyBuilder.IgnoreLiteral(string)`, and `Pattern.Literal` match text exactly without a regex. An escaped operator such as `.Match(@"\+", ADD)` can become `.Literal("+", ADD)`; see [Vocabulary](Vocabulary#literal-patterns).
 
 ### Matching
 
