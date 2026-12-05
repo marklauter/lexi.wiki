@@ -25,7 +25,7 @@ The library sets `IsAotCompatible` and `IsTrimmable`.
 
 Test projects collect coverage with coverlet and fail the build below a floor of line, branch, and method coverage (`ThresholdStat` `total`):
 
-- `Lexi.Tests`: 100, 97, 100, scoped to the `Lexi` assembly ([Directory.Build.props](https://github.com/marklauter/lexi/blob/main/Directory.Build.props)).
+- `Lexi.Tests`: 100, 100, 100, scoped to the `Lexi` assembly ([Directory.Build.props](https://github.com/marklauter/lexi/blob/main/Directory.Build.props)).
 - `Math.Parsing.Tests`: 99, 97, 100 ([samples/Directory.Build.props](https://github.com/marklauter/lexi/blob/main/samples/Directory.Build.props)).
 - `Predicate.Parsing.Tests`: 98, 92, 100.
 
