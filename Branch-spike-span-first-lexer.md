@@ -1,6 +1,6 @@
 # The `spike/span-first-lexer` branch
 
-`spike/span-first-lexer` carried the span-first rework of the lexer core. It was squash-merged into [[Branch-main]] by PR [#29](https://github.com/marklauter/lexi/pull/29) on 2026-07-16 and shipped as the breaking v3.0.0 release; the branch is deleted from the remote, and this page is kept as history. The public `VocabularyBuilder` and `MatchResult` surfaces were unchanged; the rework was in the scanning types and the hot path.
+`spike/span-first-lexer` carried the span-first rework of the lexer core. It was squash-merged into [[Branch-main]] by PR [#29](https://github.com/marklauter/lexi/pull/29) on 2026-07-16 and shipped as the breaking v3.0.0 release; the branch is deleted from the remote. The public `VocabularyBuilder` and `MatchResult` surfaces were unchanged; the rework was in the scanning types and the hot path.
 
 ## What it changed
 
