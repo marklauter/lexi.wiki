@@ -1,3 +1,5 @@
+Breaking and behavior changes between major versions, oldest first.
+
 ## v2 to v3
 
 ### Target framework
@@ -50,8 +52,8 @@
 
 ### Lexer behavior
 
-- Ignore patterns repeat until a full pass skips nothing. v2 made one pass and could stop on interleaved ignorable text.
-- When only ignorable text remains, `NextMatch` returns end of source. v2 returned a `NoMatch` symbol.
+- Ignore patterns repeat until a full pass skips nothing. v2 made one pass and could stop on interleaved ignored text.
+- When only ignored text remains, `NextMatch` returns end of source. v2 returned a `NoMatch` symbol.
 - A `NoMatch` symbol has `Length` 1, covering the offending character. v2 returned `Length` 0.
 - `ReadSymbol` for a `NoMatch` symbol returns `lexer error at offset 6: unexpected '@'`. v2 returned `lexer error at offset: 6`.
 
@@ -68,7 +70,7 @@
 
 ### `RightToLeft`
 
-- `RegexOptions.RightToLeft` throws `ArgumentException`. With a builder created with it, the throw comes from `Match` and `Ignore`. `Pattern.New` throws when passed it, or when given a `Regex` that uses it.
+- New in v4: `RegexOptions.RightToLeft` throws `ArgumentException`; see [Vocabulary](Vocabulary#regex-options).
 
 ### Match timeout
 

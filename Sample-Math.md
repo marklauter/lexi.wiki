@@ -1,4 +1,4 @@
-The Math sample parses arithmetic expressions into an expression tree and evaluates them. It lives in [samples/Math](https://github.com/marklauter/lexi/tree/main/samples/Math): the `Math.Parsing` library, its tests, and the `Math.REPL` console app.
+The Math sample parses arithmetic expressions into an expression tree and evaluates them. It exercises operator precedence and unary minus. It lives in [samples/Math](https://github.com/marklauter/lexi/tree/main/samples/Math): the `Math.Parsing` library, its tests, and the `Math.REPL` console app.
 
 ## Grammar
 
@@ -37,15 +37,14 @@ var builder = VocabularyBuilder
     .Ignore(CommonPatterns.NewLine());
 ```
 
-- The numeric patterns are unsigned, so `-` always lexes as `SUBTRACT` and `1-2` is a subtraction.
-- `1.5` matches both the integer pattern (`1`) and the floating-point pattern (`1.5`); the longer match wins.
+- `1.5` matches both the integer pattern (`1`) and the floating-point pattern (`1.5`); the longer match wins ([Vocabulary](Vocabulary#choosing-between-matches)).
 - Operator and parenthesis token ids are their character codes, such as `ADD = '+'` (source: [TokenIds.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/TokenIds.cs)).
 
 `AddParser` registers the `Lexer` as a singleton and `Parser` as transient.
 
 ## Parser
 
-`Parser` is recursive descent, one method per grammar rule. Each method takes the position to start from and returns a `ParseResult`, a ref struct that pairs the parsed `Expression` with the `MatchResult` of its last token. `ParseTerm` and `ParseFactor` read one token ahead to find an operator. When the token is not one they handle, they return the earlier `MatchResult`, and the caller lexes that token again. `ParseTerm` builds a left-associative chain of `+` and `-`:
+`Parser` is recursive descent, one method per grammar rule. `ParseTerm`, `ParseFactor`, and `ParseValue` take the `Source` to start from and return a `ParseResult`, a ref struct that pairs the parsed `Expression` with the [`MatchResult`](Lexing#matchresult) of its last token. `Parse` returns the `Expression`, and `ParseNumber` returns a `Number`. `ParseTerm` and `ParseFactor` read one token ahead to find an operator. When the token is not one they handle, they return the earlier `MatchResult`, and the caller lexes that token again. `ParseTerm` builds a left-associative chain of `+` and `-`:
 
 ```csharp
 private ParseResult ParseTerm(Source script)
@@ -118,7 +117,7 @@ An integer literal is parsed as a `long` magnitude before the sign is applied, s
 
 ## Errors
 
-`UnexpectedTokenException` and `UnexpectedEndOfSourceException` derive from `ParseException`. The message quotes the token's text from the source span and its offset, so a lex error reports the offending character:
+`UnexpectedTokenException` and `UnexpectedEndOfSourceException` derive from `ParseException`. The message quotes the token's text from the source span and its offset, so a [lex error](Lexing#lex-errors) reports the offending character:
 
 ```console
 math:> 1 - 2 @
@@ -128,7 +127,7 @@ math:> 1e999
 ParseException, numeric literal '1e999' at 0 is out of range.
 ```
 
-## Evaluation
+## Expression tree
 
 The tree is built from records deriving from `Expression`: `Number`, `BinaryOperation`, `Group`, and `Negation` (source: [Expressions](https://github.com/marklauter/lexi/tree/main/samples/Math/Math.Parsing/Expressions)). `Evaluate()` returns a `double`; `Print()` writes the tree to the console.
 

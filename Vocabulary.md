@@ -10,29 +10,6 @@ var lexer = VocabularyBuilder
     .Build();
 ```
 
-## Registering the lexer
-
-A `Lexer` keeps no position between calls, so one instance can serve every parse. Both samples build the vocabulary in an `AddParser` extension, register the `Lexer` as a singleton, and inject it into a transient `Parser` (source: [Math ServiceCollectionExtensions.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/ServiceCollectionExtensions.cs)):
-
-```csharp
-public static IServiceCollection AddParser(this IServiceCollection services)
-{
-    var builder = VocabularyBuilder
-        .Create(RegexOptions.CultureInvariant)
-        .Match(@"\d+", TokenIds.INTEGER_LITERAL)
-        // ...
-        .Ignore(CommonPatterns.Whitespace())
-        .Ignore(CommonPatterns.NewLine());
-
-    services.TryAddSingleton(serviceProvider => builder.Build());
-    services.TryAddTransient<Parser>();
-
-    return services;
-}
-```
-
-The full vocabularies are in the [Math sample](Sample-Math#vocabulary) and the [Predicate sample](Sample-Predicate#vocabulary).
-
 ## Creating a builder
 
 - `Create()` uses the default options.
@@ -41,12 +18,14 @@ The full vocabularies are in the [Math sample](Sample-Math#vocabulary) and the [
 
 The default options are `ExplicitCapture | Compiled | Singleline`. Options and timeout apply only to patterns given as strings; a `Regex` you supply keeps its own.
 
-`Build()` returns a `Lexer` over the patterns added so far. The lexer copies the pattern lists, so later calls on the builder do not change it. `new Lexer(Pattern[] matchPatterns, Pattern[] ignorePatterns)` builds one directly.
+`Build()` returns a `Lexer` over the patterns added so far. `Build` copies the pattern lists, so later calls on the builder do not change the lexer. `new Lexer(Pattern[] matchPatterns, Pattern[] ignorePatterns)` builds one directly.
+
+The full vocabularies are in the [Math sample](Sample-Math#vocabulary) and the [Predicate sample](Sample-Predicate#vocabulary).
 
 ## Match and Ignore
 
 - `Match(string pattern, uint tokenId)` and `Match(Regex regex, uint tokenId)` add a pattern that produces a token.
-- `Ignore(string pattern)` and `Ignore(Regex regex)` add a pattern for text skipped between tokens, such as whitespace or comments.
+- `Ignore(string pattern)` and `Ignore(Regex regex)` add a pattern for ignored text between tokens, such as whitespace or comments.
 - `Match(Pattern[] patterns)` and `Ignore(Pattern[] patterns)` append prebuilt patterns. `Pattern.New` builds them from a string, a string with `RegexOptions`, a string with `RegexOptions` and a timeout, or a `Regex`.
 - `Ignore(string, uint)` and `Ignore(Regex, uint)` are `[Obsolete]`; the token id is unused.
 
@@ -65,7 +44,7 @@ An unanchored `Regex` produces the same tokens, but on a miss it scans ahead thr
 
 ## Regex options
 
-- `RegexOptions.RightToLeft` throws `ArgumentException`. With a builder created with it, the throw comes from `Match` and `Ignore`. `Pattern.New` throws when passed it, or when given a `Regex` that uses it.
+- `RegexOptions.RightToLeft` throws `ArgumentException`. A builder created with it throws from `Match` and `Ignore` with a string pattern. `Pattern.New` throws when its `RegexOptions` include it. `Pattern.New(Regex, uint)` throws for a `Regex` that uses it, and so do `Match` and `Ignore` given that `Regex`.
 - `RegexOptions.NonBacktracking` does not support `\G`, so a string pattern with it throws `NotSupportedException`.
 - `RegexOptions.IgnoreCase` makes string patterns case-insensitive; the [Predicate sample](Sample-Predicate) uses it for keywords.
 

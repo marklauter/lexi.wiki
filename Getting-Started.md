@@ -10,7 +10,7 @@ dotnet add package MSL.Lexi
 
 ## Declare a vocabulary
 
-A token id is a `uint` you choose. Give each token a constant:
+A [token id](Vocabulary#token-ids) is a `uint` you choose. Give each token a constant:
 
 ```csharp
 using Lexi;
@@ -32,7 +32,7 @@ var lexer = VocabularyBuilder
     .Build();
 ```
 
-`Match` takes a regex string or a `Regex`. `CommonPatterns` supplies ready-made regexes for identifiers, numbers, strings, and whitespace. `Build` returns the `Lexer`.
+`Match` takes a regex string or a `Regex`. [`CommonPatterns`](Vocabulary#commonpatterns) supplies ready-made regexes for identifiers, numbers, strings, and whitespace. `Build` returns the `Lexer`.
 
 ## Lex to end of source
 
@@ -61,11 +61,11 @@ Run it:
 1 '42'
 ```
 
-A `Symbol` holds the token's offset, length, and token id. `ReadSymbol` returns the token's text as a slice of the input.
+A [`Symbol`](Lexing#symbol) holds the token's offset, length, and token id. `ReadSymbol` returns the token's text as a slice of the input.
 
 ## See a lex error
 
-Change the input to `"total @ 42"` and run it again. No pattern matches `@`, so the lexer returns an error symbol, and `ReadSymbol` describes it:
+Change the input to `"total @ 42"` and run it again. No pattern matches `@`, so the lexer returns a [`NoMatch` symbol](Lexing#lex-errors), and `ReadSymbol` describes it:
 
 ```console
 2 'total'

@@ -35,13 +35,13 @@ Exception types and source-generated files are excluded. The floors only rise.
 
 The tests use xUnit v3 with Xunit.DependencyInjection and CsCheck. `ArchitectureTests` (ArchUnitNET) checks that every type is in the `Lexi` namespace tree, concrete classes are sealed, instance fields are readonly, and the library does not depend on ASP.NET Core, `Microsoft.Extensions.Hosting`, or `System.Console`.
 
-[dotnet.tests.yml](https://github.com/marklauter/lexi/blob/main/.github/workflows/dotnet.tests.yml) runs on pushes and pull requests to `main`: a formatting check, then build and test in Debug and Release.
+[dotnet.tests.yml](https://github.com/marklauter/lexi/blob/main/.github/workflows/dotnet.tests.yml) runs on pull requests to `main` and on pushes to `main` that touch code or build files. A formatting job runs alongside build and test in Debug and Release.
 
 ## Fuzz tests
 
 The CsCheck properties run in every `dotnet test`, so every pull request runs them:
 
-- [LexerFuzzTests.cs](https://github.com/marklauter/lexi/blob/main/tests/Lexi.Tests/Fuzz/LexerFuzzTests.cs): the lexer matches a reference lexer built from the documented rules; string patterns lex like hand-anchored regexes; lexing does not allocate.
+- [LexerFuzzTests.cs](https://github.com/marklauter/lexi/blob/main/tests/Lexi.Tests/Fuzz/LexerFuzzTests.cs): the lexer matches a reference lexer built from the documented rules; string patterns lex like hand-anchored regexes; lexing does not allocate. Every change under `src/Lexi` must keep the lex path allocation-free.
 - [MathFuzzTests.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing.Tests/MathFuzzTests.cs): random expressions evaluate correctly, and any input either parses or throws `ParseException`.
 - [PredicateFuzzTests.cs](https://github.com/marklauter/lexi/blob/main/samples/Predicate/Predicate.Parsing.Tests/PredicateFuzzTests.cs): any input either parses or throws `ParseException`.
 

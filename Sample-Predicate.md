@@ -58,8 +58,8 @@ var builder = VocabularyBuilder
     .Ignore(CommonPatterns.NewLine());
 ```
 
-- `IgnoreCase` applies to the string patterns, so `nameof(TokenIds.FROM)` (`"FROM"`) matches `from`. The `CommonPatterns` regexes keep their own options.
-- Every keyword and keyword literal is registered before `Identifier`. A keyword and an identifier of the same text tie on length, and the tie goes to the pattern registered first. A longer identifier such as `fromage` still wins on length.
+- [`IgnoreCase`](Vocabulary#regex-options) applies to the string patterns, so `nameof(TokenIds.FROM)` (`"FROM"`) matches `from`. The `CommonPatterns` regexes keep their own options.
+- Every keyword and keyword literal is registered before `Identifier`, so it wins a tie on length; see [Vocabulary](Vocabulary#choosing-between-matches).
 - `>` and `>=` are separate patterns; the longer match wins, so their order does not matter.
 - The numeric literals come from `CommonPatterns` and keep their leading minus, so `-5` is one literal. The grammar has no arithmetic, so minus never needs to be an operator. A negative `skip` or `take` count lexes as an integer and the parser rejects it.
 
@@ -74,11 +74,11 @@ var builder = VocabularyBuilder
 
 ## Parser
 
-`Parser` is recursive descent. `Parse` reads the `from` and `where` clauses, calls `ParseLogicalOr` for the condition, then reads the optional counts with `ParseCount`. `ParseLogicalOr`, `ParseLogicalAnd`, `ParseComparison`, and `ParseGroup` follow the grammar rules. As in the Math sample, each rule method returns a `ParseResult` that pairs the parsed expression with the `MatchResult` of its last token, and the caller continues from that position.
+`Parser` is recursive descent. `Parse` reads the `from` and `where` clauses, calls `ParseLogicalOr` for the condition, then reads the optional counts with `ParseCount`. `ParseLogicalOr`, `ParseLogicalAnd`, `ParseComparison`, and `ParseGroup` follow the grammar rules. As in the Math sample, each rule method returns a `ParseResult` that pairs the parsed expression with the `MatchResult` of its last token, and the caller continues from that `MatchResult`.
 
-## Error reporting
+## Errors
 
-`UnexpectedTokenException` and `UnexpectedEndOfSourceException` derive from `ParseException`. One helper, `Unexpected`, builds both. The message gives the token's text and offset, or the end-of-source offset, and what the parser expected. The token text is read from the source span, so a lex error reports the offending character itself. Tokens left over after the statement are an error.
+As in the Math sample, the exceptions derive from `ParseException`. A [lex error](Lexing#lex-errors) reports the offending character. One helper, `Unexpected`, builds every token error, including tokens left over after the statement.
 
 ```console
 predicate:> from Address where 42 = 5
@@ -91,7 +91,7 @@ predicate:> from Address where City =
 unexpected end of source at 25. expected literal.
 ```
 
-`ParseException` also reports an integer outside the `int` range, a float or scientific literal that overflows to infinity, and a negative count:
+`ParseException` also reports a negative count:
 
 ```console
 predicate:> from Address where City = 1 skip -1

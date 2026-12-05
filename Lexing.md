@@ -1,4 +1,4 @@
-`Lexer.NextMatch` reads one token per call. The lexer holds no position; each call takes a position and returns the next one (source: [Lexer.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Lexer.cs)).
+`Lexer.NextMatch` reads one token per call. The lexer keeps no offset between calls, so one `Lexer` instance can serve every parse. Each call takes a `Source` and returns the next one (source: [Lexer.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Lexer.cs)).
 
 ## NextMatch
 
@@ -6,7 +6,7 @@
 - `NextMatch(Source source)` lexes from `source.Offset`.
 - `NextMatch(MatchResult matchResult)` continues from `matchResult.Source`.
 
-Each call skips ignored text, runs every match pattern at the offset, and returns the longest match; a tie goes to the pattern registered first. See [Vocabulary](Vocabulary#choosing-between-matches).
+Each call skips ignored text, runs every match pattern at the offset, and returns the winning match; see [Vocabulary](Vocabulary#choosing-between-matches).
 
 ## MatchResult
 
@@ -45,7 +45,7 @@ The constructor throws `ArgumentOutOfRangeException` for a negative offset or le
 
 - For a match, a slice of the source text. Nothing is allocated.
 - At end of source, `"EOF"`.
-- For a lex error, a message such as `lexer error at offset 6: unexpected '@'`.
+- For a `NoMatch` symbol, a message such as `lexer error at offset 6: unexpected '@'`.
 
 The text lives only in the source, so read collected symbols back through a `Source` over the same input:
 
@@ -67,11 +67,11 @@ foreach (var symbol in symbols)
 
 ## End of source
 
-At the end, the symbol's `TokenId` is `Pattern.EndOfSource`, its `Length` is 0, and its `Offset` is the end offset. The lexer also returns end of source when only ignored text remains, such as trailing whitespace. Calling `NextMatch` again returns end of source again.
+At the end, the symbol's `TokenId` is `Pattern.EndOfSource`, its `Length` is 0, and its `Offset` is the end offset, or the source's offset if that is already past the end. The lexer also returns end of source when only ignored text remains, such as trailing whitespace. Calling `NextMatch` again returns end of source again.
 
 ## Lex errors
 
-When no match pattern matches at the offset, the symbol's `TokenId` is `Pattern.NoMatch`, its `Length` is 1, and its `Offset` is the offending character. The returned `Source` stays on that character, so the next `NextMatch` returns the same error. To skip the character and continue:
+A lex error occurs when no match pattern matches at the offset. The lexer returns a `NoMatch` symbol: its `TokenId` is `Pattern.NoMatch`, its `Length` is 1, and its `Offset` is the offending character. The returned `Source` stays on that character, so the next `NextMatch` returns the same error. To skip the character and continue:
 
 ```csharp
 if (result.Symbol.Is(Pattern.NoMatch))

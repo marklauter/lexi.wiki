@@ -2,7 +2,7 @@ Lexi is a regex-based lexer for .NET 10, published to NuGet as [`MSL.Lexi`](http
 
 New to Lexi: [Getting started](Getting-Started) installs the package and lexes a string.
 
-Building a lexer: the Using Lexi section is the API reference, starting at [Vocabulary](Vocabulary). Moving from an earlier major version: [Upgrading](Upgrading).
+Building a parser: the Using Lexi section is the API reference, starting at [Vocabulary](Vocabulary). Moving from an earlier major version: [Upgrading](Upgrading).
 
 Learning from a complete parser: the Samples section walks through both sample parsers, starting at [Math](Sample-Math).
 

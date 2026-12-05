@@ -24,5 +24,3 @@ After the regexes warm up, lexing a token allocates nothing on the heap.
 `ReadSymbol` allocates only for a `NoMatch` symbol, to build its message. `Remaining()` and `ToString()` return new strings; the lexer does not call them. Building a vocabulary allocates `Regex` and `Pattern` objects once, outside the lex path.
 
 The `Lexer_LexesWithoutAllocating` property in [LexerFuzzTests.cs](https://github.com/marklauter/lexi/blob/main/tests/Lexi.Tests/Fuzz/LexerFuzzTests.cs) enforces this: it lexes a random input once to warm up, lexes it again, and asserts that `GC.GetAllocatedBytesForCurrentThread` did not move. A `Regex` caches one runner; when another thread uses the same `Regex` concurrently, `EnumerateMatches` allocates a fresh runner. The property therefore runs single-threaded, in a collection with parallelization disabled.
-
-Every change under `src/Lexi` must keep the lex path allocation-free.
