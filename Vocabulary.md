@@ -46,7 +46,7 @@ A literal pattern matches its text exactly, with an ordinal comparison and no re
 - A builder created with `RegexOptions.IgnoreCase` makes its literals compare with `StringComparison.OrdinalIgnoreCase`. No other option applies to a literal, including `CultureInvariant`, so a literal folds case ordinally where a regex under the same builder may fold by culture.
 - Empty text throws `ArgumentException`, and null text throws `ArgumentNullException`.
 - Literals and regex patterns compete on equal terms: the longest match wins and a tie goes to the pattern registered first.
-- `IgnoreLiteral` skips its text wherever it starts, because ignore patterns run before match patterns. `IgnoreLiteral("rem")` also skips the start of `remainder`; use `Ignore(@"remb")` for a word.
+- `IgnoreLiteral` skips its text wherever it starts, because ignore patterns run before match patterns. `IgnoreLiteral("rem")` also skips the start of `remainder`; use `Ignore(@"rem\b")` for a word.
 
 ## Anchoring
 
