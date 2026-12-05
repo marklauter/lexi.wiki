@@ -25,14 +25,14 @@ Register a pattern for each token with `VocabularyBuilder`, and an ignore patter
 ```csharp
 var lexer = VocabularyBuilder
     .Create()
-    .Match(@"\d+", Number)
-    .Match(CommonPatterns.Identifier(), Identifier)
-    .Match(@"\+", Plus)
+    .Regex(@"\d+", Number)
+    .Regex(CommonPatterns.Identifier(), Identifier)
+    .Literal("+", Plus)
     .Ignore(CommonPatterns.Whitespace())
     .Build();
 ```
 
-`Match` takes a regex string or a `Regex`. [`CommonPatterns`](Vocabulary#commonpatterns) supplies ready-made regexes for identifiers, numbers, strings, and whitespace. `Build` returns the `Lexer`.
+`Regex` takes a regex string or a `Regex`. `Literal` matches its text exactly. [`CommonPatterns`](Vocabulary#commonpatterns) supplies ready-made regexes for identifiers, numbers, strings, and whitespace. `Build` returns the `Lexer`.
 
 ## Lex to end of source
 

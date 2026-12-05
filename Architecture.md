@@ -9,7 +9,7 @@ For contributors: how one `NextMatch` call runs through the lexer, and how the l
 3. Run every match pattern at the offset. Keep the longest match; on a tie keep the lower pattern index.
 4. On a match, return the symbol with a `Source` advanced past it. Otherwise return a `NoMatch` symbol of length 1 over the offending character, with the `Source` left at that offset.
 
-`Pattern.Match` in [Pattern.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Pattern.cs) calls `Regex.EnumerateMatches(span, offset)` and takes the first match. It counts only if `match.Index == offset`; any other result returns a miss, a symbol with `tokenId | Pattern.NoMatch` and length 0. A string pattern is wrapped in `\G(?:…)`, so its regex stops at the offset. An unanchored supplied `Regex` may find a later match, which is discarded.
+`Pattern` in [Pattern.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Pattern.cs) is abstract, with a private sealed subclass for each kind. A literal pattern tests `StartsWith` on the span at the offset, ordinally, and matches its text's length or misses. A regex pattern calls `Regex.EnumerateMatches(span, offset)` and takes the first match. It counts only if `match.Index == offset`; any other result returns a miss, a symbol with `tokenId | Pattern.NoMatch` and length 0. A string pattern is wrapped in `\G(?:…)`, so its regex stops at the offset. An unanchored supplied `Regex` may find a later match, which is discarded.
 
 ## Zero allocation
 

@@ -64,6 +64,22 @@ Breaking and behavior changes between major versions, oldest first.
 
 ## v3 to v4
 
+### `Match` renamed to `Regex`
+
+- `VocabularyBuilder.Match(string, uint)` and `Match(Regex, uint)` are now `Regex`. The old names remain, `[Obsolete]`, and forward to `Regex`; a build that treats warnings as errors fails until they are renamed. `Match(Pattern[])` is unchanged.
+
+  ```csharp
+  // v3
+  .Match(@"\d+", TokenIds.INTEGER_LITERAL)
+
+  // v4
+  .Regex(@"\d+", TokenIds.INTEGER_LITERAL)
+  ```
+
+### Literal patterns
+
+- New: `VocabularyBuilder.Literal(string, uint)` and `Pattern.Literal` match text exactly without a regex. An escaped operator such as `.Match(@"\+", ADD)` can become `.Literal("+", ADD)`; see [Vocabulary](Vocabulary#literal-patterns).
+
 ### Matching
 
 - A match counts only if it starts at the current offset. In v3, an unanchored `Regex` could match text further ahead, and the lexer returned that match. Start a supplied `Regex` with `\G`; see [Vocabulary](Vocabulary#anchoring).

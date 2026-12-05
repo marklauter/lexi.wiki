@@ -3,9 +3,9 @@ A vocabulary is the set of match patterns and ignore patterns a `Lexer` uses. `V
 ```csharp
 var lexer = VocabularyBuilder
     .Create(RegexOptions.CultureInvariant)
-    .Match(@"\d+", TokenIds.INTEGER_LITERAL)
-    .Match(@"\+", TokenIds.ADD)
-    .Match("-", TokenIds.SUBTRACT)
+    .Regex(@"\d+", TokenIds.INTEGER_LITERAL)
+    .Literal("+", TokenIds.ADD)
+    .Literal("-", TokenIds.SUBTRACT)
     .Ignore(CommonPatterns.Whitespace())
     .Build();
 ```
@@ -16,20 +16,35 @@ var lexer = VocabularyBuilder
 - `Create(RegexOptions regexOptions)` adds `regexOptions` to the default options.
 - `Create(RegexOptions regexOptions, TimeSpan matchTimeout)` also sets a timeout per match attempt. The timeout must be positive and at most `int.MaxValue - 1` milliseconds, or `Regex.InfiniteMatchTimeout`; any other value throws `ArgumentOutOfRangeException`. The default is `Regex.InfiniteMatchTimeout`. A match attempt that exceeds the timeout throws `RegexMatchTimeoutException` from `NextMatch`.
 
-The default options are `ExplicitCapture | Compiled | Singleline`. Options and timeout apply only to patterns given as strings; a `Regex` you supply keeps its own.
+The default options are `ExplicitCapture | Compiled | Singleline`. Options and timeout apply only to regex patterns given as strings; a `Regex` you supply keeps its own. [Literals](#literal-patterns) use only `IgnoreCase`.
 
 `Build()` returns a `Lexer` over the patterns added so far. `Build` copies the pattern lists, so later calls on the builder do not change the lexer. `new Lexer(Pattern[] matchPatterns, Pattern[] ignorePatterns)` builds one directly.
 
 The full vocabularies are in the [Math sample](Sample-Math#vocabulary) and the [Predicate sample](Sample-Predicate#vocabulary).
 
-## Match and Ignore
+## Regex, Literal, and Ignore
 
-- `Match(string pattern, uint tokenId)` and `Match(Regex regex, uint tokenId)` add a pattern that produces a token.
+- `Regex(string pattern, uint tokenId)` and `Regex(Regex regex, uint tokenId)` add a regex pattern that produces a token.
+- `Literal(string text, uint tokenId)` adds a [literal pattern](#literal-patterns) that produces a token.
 - `Ignore(string pattern)` and `Ignore(Regex regex)` add a pattern for ignored text between tokens, such as whitespace or comments.
-- `Match(Pattern[] patterns)` and `Ignore(Pattern[] patterns)` append prebuilt patterns. `Pattern.New` builds them from a string, a string with `RegexOptions`, a string with `RegexOptions` and a timeout, or a `Regex`.
+- `Match(Pattern[] patterns)` and `Ignore(Pattern[] patterns)` append prebuilt patterns. `Pattern.New` builds a regex pattern from a string, a string with `RegexOptions`, a string with `RegexOptions` and a timeout, or a `Regex`. `Pattern.Literal` builds a literal pattern from text, optionally ignoring case.
+- `Match(string, uint)` and `Match(Regex, uint)` are `[Obsolete]`; they were renamed to `Regex`.
 - `Ignore(string, uint)` and `Ignore(Regex, uint)` are `[Obsolete]`; the token id is unused.
 
 Before each token, the lexer runs every ignore pattern at the current offset and repeats until a full pass skips nothing, so interleaved runs such as whitespace, a comment, and more whitespace are all skipped.
+
+## Literal patterns
+
+A literal pattern matches its text exactly, with an ordinal comparison and no regex, so operators and punctuation need no escaping:
+
+```csharp
+.Literal("(", TokenIds.OPEN_PARENTHESIS)
+.Literal("==", TokenIds.EQUAL)
+```
+
+- A builder created with `RegexOptions.IgnoreCase` makes its literals compare with `StringComparison.OrdinalIgnoreCase`. No other option applies to a literal, including `CultureInvariant`, so a literal folds case ordinally where a regex under the same builder may fold by culture.
+- Empty text throws `ArgumentException`, and null text throws `ArgumentNullException`.
+- Literals and regex patterns compete on equal terms: the longest match wins and a tie goes to the pattern registered first.
 
 ## Anchoring
 
@@ -44,7 +59,7 @@ An unanchored `Regex` produces the same tokens, but on a miss it scans ahead thr
 
 ## Regex options
 
-- `RegexOptions.RightToLeft` throws `ArgumentException`. A builder created with it throws from `Match` and `Ignore` with a string pattern. `Pattern.New` throws when its `RegexOptions` include it. `Pattern.New(Regex, uint)` throws for a `Regex` that uses it, and so do `Match` and `Ignore` given that `Regex`.
+- `RegexOptions.RightToLeft` throws `ArgumentException`. A builder created with it throws from `Regex` and `Ignore` with a string pattern; a literal ignores it. `Pattern.New` throws when its `RegexOptions` include it. `Pattern.New(Regex, uint)` throws for a `Regex` that uses it, and so do `Regex` and `Ignore` given that `Regex`.
 - `RegexOptions.NonBacktracking` does not support `\G`, so a string pattern with it throws `NotSupportedException`.
 - `RegexOptions.IgnoreCase` makes string patterns case-insensitive; the [Predicate sample](Sample-Predicate) uses it for keywords.
 
@@ -57,9 +72,9 @@ An unanchored `Regex` produces the same tokens, but on a miss it scans ahead thr
 The lexer runs every match pattern at the current offset. The longest match wins; a tie goes to the pattern registered first. Register keywords before an identifier pattern, since a keyword and an identifier match the same length:
 
 ```csharp
-.Match(nameof(TokenIds.TRUE), TokenIds.TRUE)
-.Match(nameof(TokenIds.FALSE), TokenIds.FALSE)
-.Match(CommonPatterns.Identifier(), TokenIds.IDENTIFIER)
+.Regex(nameof(TokenIds.TRUE), TokenIds.TRUE)
+.Regex(nameof(TokenIds.FALSE), TokenIds.FALSE)
+.Regex(CommonPatterns.Identifier(), TokenIds.IDENTIFIER)
 ```
 
 Separate patterns such as `">"` and `">="` can be registered in any order. Within one pattern, alternation follows regex rules and takes the first alternative that matches: `==|=` matches `==`, but `=|==` matches only `=`.
