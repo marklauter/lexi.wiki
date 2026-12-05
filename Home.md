@@ -15,4 +15,4 @@ Unlike most of the projects in this collection, `lexi` is published and actively
 
 ## A note on state
 
-`main` builds clean under `dotnet build` (net10.0 with C# 14, no warnings, AOT-compatible and trimmable) with passing test suites, verified 2026-07-16. The published package is `MSL.Lexi` v3.0.1. v3.0.0 shipped main's breaking analyzer-strict modernization together with the span-first rework merged from the spike branch.
+`main` builds clean under `dotnet build` (net10.0 with C# 14, no warnings, AOT-compatible and trimmable) with passing test suites, verified 2026-12-05. The published package is `MSL.Lexi` v3.0.1. v3.0.0 shipped main's breaking analyzer-strict modernization together with the span-first rework merged from the spike branch.

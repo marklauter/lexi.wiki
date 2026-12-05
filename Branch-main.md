@@ -1,6 +1,6 @@
 # The `main` branch
 
-`main` is the default branch. It is a regex-driven, allocation-light lexer for .NET. You declare a vocabulary of `Match` and `Ignore` regex patterns mapped to `uint` token ids with `VocabularyBuilder`, then call `Lexer.NextMatch` to pull tokens left to right using maximal-munch — longest match, lowest index on a tie. It is built to feed simple recursive-descent parsers, demonstrated by the bundled math and predicate sample parsers and their REPLs.
+`main` is the default branch. It is a regex-driven, zero-allocation lexer for .NET. You declare `Match` patterns, each mapped to a `uint` token id, and `Ignore` patterns with `VocabularyBuilder`, then call `Lexer.NextMatch` to pull tokens left to right using maximal-munch — longest match, lowest index on a tie. It is built to feed simple recursive-descent parsers, demonstrated by the bundled math and predicate sample parsers and their REPLs.
 
 ## What it holds
 
