@@ -2,14 +2,18 @@ The Math sample parses arithmetic expressions into an expression tree and evalua
 
 ## Grammar
 
-From [Parser.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/Parser.cs):
+```ebnf
+(* Whitespace and line breaks are ignored. *)
+expression = term ;
+term       = factor , { ( "+" | "-" ) , factor } ;
+factor     = value , { ( "*" | "/" | "%" ) , value } ;
+value      = { "-" } , ( number | "(" , term , ")" ) ;
+number     = integer | float | scientific ;
 
-```
-expression := term
-term       := factor (("+" | "-") factor)*
-factor     := value (("*" | "/" | "%") value)*
-value      := "-"* (number | "(" term ")")
-number     := integer | floating-point | scientific-notation
+integer    = digit , { digit } ;
+float      = integer , "." , integer ;
+scientific = integer , [ "." , integer ] , ( "e" | "E" ) , [ "+" | "-" ] , integer ;
+digit      = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 ```
 
 `*`, `/`, and `%` bind tighter than `+` and `-`; both levels associate left. After the expression the parser requires end of source.

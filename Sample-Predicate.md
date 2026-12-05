@@ -2,21 +2,29 @@ The Predicate sample parses a small query language, `from <name> where <conditio
 
 ## Grammar
 
-From the comment at the top of [Parser.cs](https://github.com/marklauter/lexi/blob/main/samples/Predicate/Predicate.Parsing/Parser.cs):
+```ebnf
+(* Keywords are case-insensitive. Whitespace and line breaks are ignored. *)
+statement   = "from" , identifier , "where" , logical_or ,
+              [ "skip" , count ] , [ "take" , count ] ;
+logical_or  = logical_and , { ( "or" | "||" ) , logical_and } ;
+logical_and = comparison , { ( "and" | "&&" ) , comparison } ;
+comparison  = identifier , operator , literal
+            | "(" , logical_or , ")" ;
+operator    = "=" | "==" | "!=" | "<" | "<=" | ">" | ">="
+            | "startswith" | "sw" | "endswith" | "ew" | "contains" ;
+literal     = integer | float | scientific | string | char
+            | "true" | "false" | "null" ;
+count       = integer ;  (* non-negative *)
 
-```
-// Keywords are case-insensitive; whitespace and newlines are ignored.
-//
-// statement  ::= "from" identifier "where" or_expr [ "skip" count ] [ "take" count ]
-// or_expr    ::= and_expr { ( "or" | "||" ) and_expr }
-// and_expr   ::= comparison { ( "and" | "&&" ) comparison }
-// comparison ::= identifier operator literal | "(" or_expr ")"
-// operator   ::= "=" | "==" | "!=" | "<" | "<=" | ">" | ">=" | "startswith" | "sw" | "endswith" | "ew" | "contains"
-// literal    ::= integer | float | scientific | string | char | "true" | "false" | "null"
-// count      ::= non-negative integer
+identifier  = ? CommonPatterns.Identifier ? ;
+integer     = ? CommonPatterns.IntegerLiteral ? ;
+float       = ? CommonPatterns.FloatingPointLiteral ? ;
+scientific  = ? CommonPatterns.ScientificNotationLiteral ? ;
+string      = ? CommonPatterns.QuotedStringLiteral ? ;
+char        = ? CommonPatterns.CharacterLiteral ? ;
 ```
 
-`and` binds tighter than `or`, and both associate left. After the optional `skip` and `take` clauses the parser requires end of source.
+`and` binds tighter than `or`, and both associate left. After the optional `skip` and `take` clauses the parser requires end of source. Tokens in `? … ?` are the [CommonPatterns](Vocabulary#commonpatterns) regexes.
 
 ## Vocabulary
 
