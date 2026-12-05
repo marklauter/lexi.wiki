@@ -7,16 +7,16 @@
 The tokenization pipeline described in [[Architecture]] (source: [src/Lexi](https://github.com/marklauter/lexi/tree/main/src/Lexi)):
 
 - `Lexer` and `VocabularyBuilder` — the scanner and its fluent configuration.
-- `Pattern`, `Symbol`, `Source`, `MatchResult` — the ref-struct token and scanning types.
+- `Pattern`, `Symbol`, `Source`, `MatchResult` — the pattern, the `readonly record struct` token, and the ref-struct scanning types.
 - `CommonPatterns` — the reusable identifier, literal, and whitespace regexes, all `[GeneratedRegex]`.
 
 ## State
 
-Active. The branch was recently modernized to the analyzer-strict library pattern: `src/` layout, single-target net10.0 with C# 14, `TreatWarningsAsErrors` with all analyzers on. The commit history marks the modernization as breaking (v3.0.0). The branch sits 29 commits past the `2.2.2` tag, so the published NuGet package (`MSL.Lexi` v2.2.2) predates it.
+Active. The branch was recently modernized to the analyzer-strict library pattern: `src/` layout, single-target net10.0 with C# 14, `TreatWarningsAsErrors` with all analyzers on. The modernization and the merged span-first rework shipped together as the breaking v3.0.0; the published NuGet package is `MSL.Lexi` v3.0.1.
 
-Builds clean with the installed .NET SDK — `dotnet build` compiled net10.0 with no warnings or errors, and `dotnet test` passes with 100% line coverage on the core library. The package is AOT-compatible and trimmable. The one loose end is a `// todo` in `CommonPatterns.CharacterLiteral` noting the char-literal pattern does not yet handle escape sequences.
+Builds clean with the installed .NET SDK — `dotnet build` compiled net10.0 with no warnings or errors, and `dotnet test` passes with 100% line coverage on the core library. The package is AOT-compatible and trimmable.
 
 ## Related
 
 - [[Architecture]] — the tokenization pipeline this branch implements.
-- [[Branch-spike-span-first-lexer]] — the span-first rework in flight, slated to land on `main` as the next breaking change.
+- [[Branch-spike-span-first-lexer]] — the span-first rework, merged into `main` for v3.0.0.
