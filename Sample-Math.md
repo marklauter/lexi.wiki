@@ -18,6 +18,46 @@ digit      = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 
 `*`, `/`, and `%` bind tighter than `+` and `-`; both levels associate left. After the expression the parser requires end of source.
 
+## Running the REPL
+
+From the repository root:
+
+```console
+dotnet run --project samples/Math/Math.REPL
+```
+
+The REPL echoes each line with its tokens colored by kind: operators cyan, numbers yellow, parentheses gray, and an unmatched character red. It then draws the tree, each node labeled with its kind, and prints the result. An empty line exits.
+
+```console
+math:> 2 * -(3 + 4)
+       2 * -(3 + 4)
+*  Multiply
+├─ 2  Integer
+└─ -  Negation
+   └─ ( )  Group
+      └─ +  Add
+         ├─ 3  Integer
+         └─ 4  Integer
+= -14
+```
+
+`:tokens` toggles a token list, printed after the echo:
+
+```console
+math:> :tokens
+token list on
+math:> 1 + 2.5
+       1 + 2.5
+  offset  length  token                         text
+       0       1  INTEGER_LITERAL               1
+       2       1  ADD                           +
+       4       3  FLOATING_POINT_LITERAL        2.5
++  Add
+├─ 1  Integer
+└─ 2.5  FloatingPoint
+= 3.5
+```
+
 ## Vocabulary
 
 From [ServiceCollectionExtensions.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/ServiceCollectionExtensions.cs):
@@ -139,43 +179,3 @@ math:> 1e999
 ## Expression tree
 
 The tree is built from records deriving from `Expression`: `Number`, `BinaryOperation`, `Group`, and `Negation` (source: [Expressions](https://github.com/marklauter/lexi/tree/main/samples/Math/Math.Parsing/Expressions)). `Evaluate()` returns a `double`. The records hold no console code; the REPL draws the tree.
-
-## Running the REPL
-
-From the repository root:
-
-```console
-dotnet run --project samples/Math/Math.REPL
-```
-
-The REPL echoes each line with its tokens colored by kind: operators cyan, numbers yellow, parentheses gray, and an unmatched character red. It then draws the tree, each node labeled with its kind, and prints the result. An empty line exits.
-
-```console
-math:> 2 * -(3 + 4)
-       2 * -(3 + 4)
-*  Multiply
-├─ 2  Integer
-└─ -  Negation
-   └─ ( )  Group
-      └─ +  Add
-         ├─ 3  Integer
-         └─ 4  Integer
-= -14
-```
-
-`:tokens` toggles a token list, printed after the echo:
-
-```console
-math:> :tokens
-token list on
-math:> 1 + 2.5
-       1 + 2.5
-  offset  length  token                         text
-       0       1  INTEGER_LITERAL               1
-       2       1  ADD                           +
-       4       3  FLOATING_POINT_LITERAL        2.5
-+  Add
-├─ 1  Integer
-└─ 2.5  FloatingPoint
-= 3.5
-```

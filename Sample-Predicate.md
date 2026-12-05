@@ -26,6 +26,60 @@ char        = ? CommonPatterns.CharacterLiteral ? ;
 
 `and` binds tighter than `or`, and both associate left. After the optional `skip` and `take` clauses the parser requires end of source. Tokens in `? … ?` are the [CommonPatterns](Vocabulary#commonpatterns) regexes.
 
+## Running the REPL
+
+From the repository root:
+
+```console
+dotnet run --project samples/Predicate/Predicate.REPL
+```
+
+The REPL echoes each line with its tokens colored by kind: keywords blue, identifiers green, operators cyan, literals yellow, and an unmatched character red. It then draws the tree. Each comparison ends with the literal's type. An empty line exits.
+
+```console
+predicate:> from Address where Street startswith "Cypress" and (City = "Tampa" or City = "Miami")
+            from Address where Street startswith "Cypress" and (City = "Tampa" or City = "Miami")
+from Address
+where
+└─ and
+   ├─ Street startswith "Cypress"  String
+   └─ ( )  Group
+      └─ or
+         ├─ City = "Tampa"  String
+         └─ City = "Miami"  String
+```
+
+`skip` and `take` print after the tree:
+
+```console
+predicate:> from Address where City = "Tampa" skip 10 take 5
+            from Address where City = "Tampa" skip 10 take 5
+from Address
+where
+└─ City = "Tampa"  String
+skip 10
+take 5
+```
+
+`:tokens` toggles a token list, printed after the echo:
+
+```console
+predicate:> :tokens
+token list on
+predicate:> from T where x = 1
+            from T where x = 1
+  offset  length  token                         text
+       0       4  FROM                          from
+       5       1  IDENTIFIER                    T
+       7       5  WHERE                         where
+      13       1  IDENTIFIER                    x
+      15       1  EQUAL                         =
+      17       1  INTEGER_LITERAL               1
+from T
+where
+└─ x = 1  Integer
+```
+
 ## Vocabulary
 
 From [ServiceCollectionExtensions.cs](https://github.com/marklauter/lexi/blob/main/samples/Predicate/Predicate.Parsing/ServiceCollectionExtensions.cs):
@@ -112,58 +166,4 @@ predicate:> from Address where City = 1 skip -1
             from Address where City = 1 skip -1
                                              ^
             count '-1' at 33 is negative.
-```
-
-## Running the REPL
-
-From the repository root:
-
-```console
-dotnet run --project samples/Predicate/Predicate.REPL
-```
-
-The REPL echoes each line with its tokens colored by kind: keywords blue, identifiers green, operators cyan, literals yellow, and an unmatched character red. It then draws the tree. Each comparison ends with the literal's type. An empty line exits.
-
-```console
-predicate:> from Address where Street startswith "Cypress" and (City = "Tampa" or City = "Miami")
-            from Address where Street startswith "Cypress" and (City = "Tampa" or City = "Miami")
-from Address
-where
-└─ and
-   ├─ Street startswith "Cypress"  String
-   └─ ( )  Group
-      └─ or
-         ├─ City = "Tampa"  String
-         └─ City = "Miami"  String
-```
-
-`skip` and `take` print after the tree:
-
-```console
-predicate:> from Address where City = "Tampa" skip 10 take 5
-            from Address where City = "Tampa" skip 10 take 5
-from Address
-where
-└─ City = "Tampa"  String
-skip 10
-take 5
-```
-
-`:tokens` toggles a token list, printed after the echo:
-
-```console
-predicate:> :tokens
-token list on
-predicate:> from T where x = 1
-            from T where x = 1
-  offset  length  token                         text
-       0       4  FROM                          from
-       5       1  IDENTIFIER                    T
-       7       5  WHERE                         where
-      13       1  IDENTIFIER                    x
-      15       1  EQUAL                         =
-      17       1  INTEGER_LITERAL               1
-from T
-where
-└─ x = 1  Integer
 ```
