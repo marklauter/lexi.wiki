@@ -11,7 +11,6 @@
 ## Branches
 
 - [[Branch-main]] — the default branch: the `MSL.Lexi` lexer with its `VocabularyBuilder` API and sample parsers, modernized to the analyzer-strict library pattern in v3.0.0.
-- [[Branch-spike-span-first-lexer]] — the span-first rework of the scanning core, merged into `main` for v3.0.0; the branch is deleted.
 
 ## A note on state
 

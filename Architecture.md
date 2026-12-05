@@ -1,6 +1,6 @@
 # Architecture
 
-`lexi` scans an input string into tokens one match at a time. The lex path allocates nothing: `Source` is a ref struct over a `ReadOnlySpan<char>`, `MatchResult` is a ref struct that carries it, `Symbol` is a plain value type, and patterns match through `Regex.EnumerateMatches`, which yields `ValueMatch` structs instead of `Match` objects. The pipeline is direct: the input becomes a `Source`, the `Lexer` skips ignorable text, tests its patterns at the current offset, picks the best match, and returns a `Symbol` wrapped in a `MatchResult` that carries the post-match `Source` for the next call. The span-first design arrived from [[Branch-spike-span-first-lexer]] in v3.0.0.
+`lexi` scans an input string into tokens one match at a time. The lex path allocates nothing: `Source` is a ref struct over a `ReadOnlySpan<char>`, `MatchResult` is a ref struct that carries it, `Symbol` is a plain value type, and patterns match through `Regex.EnumerateMatches`, which yields `ValueMatch` structs instead of `Match` objects. The pipeline is direct: the input becomes a `Source`, the `Lexer` skips ignorable text, tests its patterns at the current offset, picks the best match, and returns a `Symbol` wrapped in a `MatchResult` that carries the post-match `Source` for the next call.
 
 ## The source
 

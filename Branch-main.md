@@ -19,4 +19,3 @@ Builds clean with the installed .NET SDK — `dotnet build` compiled net10.0 wit
 ## Related
 
 - [[Architecture]] — the tokenization pipeline this branch implements.
-- [[Branch-spike-span-first-lexer]] — the span-first rework, merged into `main` for v3.0.0.
