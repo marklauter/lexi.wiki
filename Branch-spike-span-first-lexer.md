@@ -13,7 +13,7 @@ The branch also fixes the predicate sample's skip-take clause to reject stray tr
 
 ## State
 
-Merged and deleted. Before the merge it built clean with the installed .NET SDK (`dotnet build`, net10.0, no warnings or errors) and `dotnet test` passed with 98.95% line coverage on the core library.
+Merged and deleted. Before the merge it built clean with the installed .NET SDK (`dotnet build`, net10.0, no warnings or errors) and `dotnet test` passed all 253 tests with 100% line coverage on the core library.
 
 ## Related
 

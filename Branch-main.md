@@ -12,7 +12,7 @@ The tokenization pipeline described in [[Architecture]] (source: [src/Lexi](http
 
 ## State
 
-Active. The branch was recently modernized to the analyzer-strict library pattern: `src/` layout, single-target net10.0 with C# 14, `TreatWarningsAsErrors` with all analyzers on. The modernization and the merged span-first rework shipped together as the breaking v3.0.0; the published NuGet package is `MSL.Lexi` v3.0.1.
+Active. The branch was modernized to the analyzer-strict library pattern in v3.0.0: `src/` layout, single-target net10.0 with C# 14, `TreatWarningsAsErrors` with all analyzers on except CA1028 and CA1008. The modernization and the merged span-first rework shipped together as the breaking v3.0.0; the published NuGet package is `MSL.Lexi` v3.0.1. Main carries unreleased changes since then.
 
 Builds clean with the installed .NET SDK — `dotnet build` compiled net10.0 with no warnings or errors, and `dotnet test` passes with 100% line coverage on the core library. The package is AOT-compatible and trimmable.
 

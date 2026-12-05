@@ -10,9 +10,9 @@ Unlike most of the projects in this collection, `lexi` is published and actively
 
 ## Branches
 
-- [[Branch-main]] — the default branch: the `MSL.Lexi` lexer with its `VocabularyBuilder` API and sample parsers, recently modernized to the analyzer-strict library pattern.
+- [[Branch-main]] — the default branch: the `MSL.Lexi` lexer with its `VocabularyBuilder` API and sample parsers, modernized to the analyzer-strict library pattern in v3.0.0.
 - [[Branch-spike-span-first-lexer]] — the span-first rework of the scanning core, merged into `main` for v3.0.0; the branch is deleted and the page is kept as history.
 
 ## A note on state
 
-`main` builds clean under `dotnet build` (net10.0 with C# 14, no warnings, AOT-compatible and trimmable) with passing test suites, verified 2026-12-05. The published package is `MSL.Lexi` v3.0.1. v3.0.0 shipped main's breaking analyzer-strict modernization together with the span-first rework merged from the spike branch.
+`main` builds clean under `dotnet build` (net10.0 with C# 14, no warnings, AOT-compatible and trimmable) with passing test suites, verified 2026-12-05. The published package is `MSL.Lexi` v3.0.1; main carries unreleased changes since then. v3.0.0 shipped main's breaking analyzer-strict modernization together with the span-first rework merged from the spike branch.
