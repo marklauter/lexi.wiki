@@ -86,24 +86,32 @@ var builder = VocabularyBuilder
 
 ## Errors
 
-As in the Math sample, the exceptions derive from `ParseException`. A [lex error](Lexing#lex-errors) reports the offending character. One helper, `Unexpected`, builds every token error, including tokens left over after the statement.
+As in the Math sample, the exceptions derive from `ParseException`, and `ParseException.Offset` carries the offset. A [lex error](Lexing#lex-errors) reports the offending character. One helper, `Unexpected`, builds every token error, including tokens left over after the statement. The REPL echoes the line and puts a caret under the offset:
 
 ```console
 predicate:> from Address where 42 = 5
-unexpected token '42' at 19. expected identifier or '('.
+            from Address where 42 = 5
+                               ^
+            unexpected token '42' at 19. expected identifier or '('.
 
 predicate:> from Address where City @ 5
-unexpected token '@' at 24. expected comparison operator.
+            from Address where City @ 5
+                                    ^
+            unexpected token '@' at 24. expected comparison operator.
 
 predicate:> from Address where City =
-unexpected end of source at 25. expected literal.
+            from Address where City =
+                                     ^
+            unexpected end of source at 25. expected literal.
 ```
 
 `ParseException` also reports a negative count:
 
 ```console
 predicate:> from Address where City = 1 skip -1
-count '-1' at 33 is negative.
+            from Address where City = 1 skip -1
+                                             ^
+            count '-1' at 33 is negative.
 ```
 
 ## Running the REPL
@@ -114,39 +122,48 @@ From the repository root:
 dotnet run --project samples/Predicate/Predicate.REPL
 ```
 
-The REPL prints the tree for each line; an empty line exits.
+The REPL echoes each line with its tokens colored by kind: keywords blue, identifiers green, operators cyan, literals yellow, and an unmatched character red. It then draws the tree. Each comparison ends with the literal's type. An empty line exits.
 
 ```console
 predicate:> from Address where Street startswith "Cypress" and (City = "Tampa" or City = "Miami")
-From: Address
-LogicalExpression:
-|-- L: ComparisonExpression:
-|-- L: |-- L: Identifier: Street
-|-- L: |-- Operator: StartsWith
-|-- L: |-- R: StringLiteral: Cypress
-|-- Operator: And
-|-- R: ParentheticalExpression:
-|-- R: |-- (: LogicalExpression:
-|-- R: |-- (: |-- L: ComparisonExpression:
-|-- R: |-- (: |-- L: |-- L: Identifier: City
-|-- R: |-- (: |-- L: |-- Operator: Equal
-|-- R: |-- (: |-- L: |-- R: StringLiteral: Tampa
-|-- R: |-- (: |-- Operator: Or
-|-- R: |-- (: |-- R: ComparisonExpression:
-|-- R: |-- (: |-- R: |-- L: Identifier: City
-|-- R: |-- (: |-- R: |-- Operator: Equal
-|-- R: |-- (: |-- R: |-- R: StringLiteral: Miami
+            from Address where Street startswith "Cypress" and (City = "Tampa" or City = "Miami")
+from Address
+where
+└─ and
+   ├─ Street startswith "Cypress"  String
+   └─ ( )  Group
+      └─ or
+         ├─ City = "Tampa"  String
+         └─ City = "Miami"  String
 ```
 
-With `skip` and `take`, the counts print before the tree:
+`skip` and `take` print after the tree:
 
 ```console
 predicate:> from Address where City = "Tampa" skip 10 take 5
-From: Address
-Skip: 10
-Take: 5
-ComparisonExpression:
-|-- L: Identifier: City
-|-- Operator: Equal
-|-- R: StringLiteral: Tampa
+            from Address where City = "Tampa" skip 10 take 5
+from Address
+where
+└─ City = "Tampa"  String
+skip 10
+take 5
+```
+
+`:tokens` toggles a token list, printed after the echo:
+
+```console
+predicate:> :tokens
+token list on
+predicate:> from T where x = 1
+            from T where x = 1
+  offset  length  token                         text
+       0       4  FROM                          from
+       5       1  IDENTIFIER                    T
+       7       5  WHERE                         where
+      13       1  IDENTIFIER                    x
+      15       1  EQUAL                         =
+      17       1  INTEGER_LITERAL               1
+from T
+where
+└─ x = 1  Integer
 ```

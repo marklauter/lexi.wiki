@@ -121,19 +121,23 @@ An integer literal is parsed as a `long` magnitude before the sign is applied, s
 
 ## Errors
 
-`UnexpectedTokenException` and `UnexpectedEndOfSourceException` derive from `ParseException`. The message quotes the token's text from the source span and its offset, so a [lex error](Lexing#lex-errors) reports the offending character:
+`UnexpectedTokenException` and `UnexpectedEndOfSourceException` derive from `ParseException`. The message quotes the token's text from the source span and its offset, and `ParseException.Offset` carries the offset (-1 when unknown). A [lex error](Lexing#lex-errors) reports the offending character. The REPL echoes the line and puts a caret under the offset:
 
 ```console
 math:> 1 - 2 @
-UnexpectedTokenException, unexpected token '@' at 6. expected operator or end of source.
+       1 - 2 @
+             ^
+       unexpected token '@' at 6. expected operator or end of source.
 
 math:> 1e999
-ParseException, numeric literal '1e999' at 0 is out of range.
+       1e999
+       ^
+       numeric literal '1e999' at 0 is out of range.
 ```
 
 ## Expression tree
 
-The tree is built from records deriving from `Expression`: `Number`, `BinaryOperation`, `Group`, and `Negation` (source: [Expressions](https://github.com/marklauter/lexi/tree/main/samples/Math/Math.Parsing/Expressions)). `Evaluate()` returns a `double`; `Print()` writes the tree to the console.
+The tree is built from records deriving from `Expression`: `Number`, `BinaryOperation`, `Group`, and `Negation` (source: [Expressions](https://github.com/marklauter/lexi/tree/main/samples/Math/Math.Parsing/Expressions)). `Evaluate()` returns a `double`. The records hold no console code; the REPL draws the tree.
 
 ## Running the REPL
 
@@ -143,23 +147,34 @@ From the repository root:
 dotnet run --project samples/Math/Math.REPL
 ```
 
-The REPL prints the tree and the result for each line; an empty line exits.
+The REPL echoes each line with its tokens colored by kind: operators cyan, numbers yellow, parentheses gray, and an unmatched character red. It then draws the tree, each node labeled with its kind, and prints the result. An empty line exits.
 
 ```console
 math:> 2 * -(3 + 4)
-BinaryOperation
-Left
-   Integer: 2
-Op *
-Right
-   Negation
-      Group Expression
-         BinaryOperation
-         Left
-            Integer: 3
-         Op +
-         Right
-            Integer: 4
--------------
-result:> -14
+       2 * -(3 + 4)
+*  Multiply
+├─ 2  Integer
+└─ -  Negation
+   └─ ( )  Group
+      └─ +  Add
+         ├─ 3  Integer
+         └─ 4  Integer
+= -14
+```
+
+`:tokens` toggles a token list, printed after the echo:
+
+```console
+math:> :tokens
+token list on
+math:> 1 + 2.5
+       1 + 2.5
+  offset  length  token                         text
+       0       1  INTEGER_LITERAL               1
+       2       1  ADD                           +
+       4       3  FLOATING_POINT_LITERAL        2.5
++  Add
+├─ 1  Integer
+└─ 2.5  FloatingPoint
+= 3.5
 ```
