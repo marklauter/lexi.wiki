@@ -80,8 +80,6 @@ where
 └─ x = 1  Integer
 ```
 
-### Errors
-
 As in the Math sample, the exceptions derive from `ParseException`, and `ParseException.Offset` carries the offset. A [lex error](Lexing#lex-errors) reports the offending character. In the [parser](#parser), one helper, `Unexpected`, builds every token error, including tokens left over after the statement. The REPL echoes the line and puts a caret under the offset:
 
 ```console

@@ -58,8 +58,6 @@ math:> 1 + 2.5
 = 3.5
 ```
 
-### Errors
-
 `UnexpectedTokenException` and `UnexpectedEndOfSourceException` derive from `ParseException`. The message quotes the token's text from the source span and its offset, and `ParseException.Offset` carries the offset (-1 when unknown). A [lex error](Lexing#lex-errors) reports the offending character. The REPL echoes the line and puts a caret under the offset:
 
 ```console
