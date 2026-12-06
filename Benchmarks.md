@@ -30,17 +30,17 @@ Superpower takes the first recognizer that matches, not the longest. The vocabul
 
 ## Results
 
-One `--job short` run on one development machine, December 2026. Times are the mean per lex of the whole source.
+One `--job short` run on one development machine, December 2026. Each entry gives the mean time and the memory allocated per lex of the whole source.
 
-- No keywords: `Lexer` 964 µs, Superpower 922 µs, `DfaLexer` 100 µs.
-- 20 keywords as literals: `Lexer` 1,211 µs, Superpower 989 µs, `DfaLexer` 100 µs.
-- 60 keywords as literals: `Lexer` 1,686 µs, Superpower 1,268 µs, `DfaLexer` 101 µs.
-- 147 keywords as literals: `Lexer` 2,717 µs, Superpower 1,985 µs, `DfaLexer` 101 µs.
-- 20 keywords as regexes: `Lexer` 3,527 µs, Superpower 2,851 µs, `DfaLexer` 100 µs.
-- 60 keywords as regexes: `Lexer` 8,638 µs, Superpower 4,522 µs, `DfaLexer` 100 µs.
-- 147 keywords as regexes: `Lexer` 20,215 µs, Superpower 9,799 µs, `DfaLexer` 99 µs.
+- No keywords: `Lexer` 964 µs, 0 B. Superpower 922 µs, 1.23 MB. `DfaLexer` 100 µs, 0 B.
+- 20 keywords as literals: `Lexer` 1,211 µs, 0 B. Superpower 989 µs, 1.10 MB. `DfaLexer` 100 µs, 0 B.
+- 60 keywords as literals: `Lexer` 1,686 µs, 0 B. Superpower 1,268 µs, 1.12 MB. `DfaLexer` 101 µs, 0 B.
+- 147 keywords as literals: `Lexer` 2,717 µs, 0 B. Superpower 1,985 µs, 1.17 MB. `DfaLexer` 101 µs, 0 B.
+- 20 keywords as regexes: `Lexer` 3,527 µs, 0 B. Superpower 2,851 µs, 1.30 MB. `DfaLexer` 100 µs, 0 B.
+- 60 keywords as regexes: `Lexer` 8,638 µs, 0 B. Superpower 4,522 µs, 1.30 MB. `DfaLexer` 100 µs, 0 B.
+- 147 keywords as regexes: `Lexer` 20,215 µs, 0 B. Superpower 9,799 µs, 1.30 MB. `DfaLexer` 99 µs, 0 B.
 
-`Lexer` and `DfaLexer` allocate nothing. Superpower allocates 1.1 to 1.3 MB per run, enough to trigger Gen2 collections, because `Tokenize` builds the whole token list before it returns.
+Superpower's allocations trigger Gen2 collections because `Tokenize` builds the whole token list before it returns. `Lexer` and `DfaLexer` allocate nothing while lexing.
 
 ## Reading the results
 
