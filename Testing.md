@@ -26,7 +26,7 @@ The pools are small on purpose, so patterns collide often. The match pool holds 
 
 Each entry carries sample characters it matches. The input is drawn from the chosen entries' characters plus `#` and `?`. Only `.` matches those two, so inputs also reach the error path.
 
-`Lexer_MatchesReferenceLexer` is a differential test. A naive reference lexer in the test applies the rules from [Architecture](Architecture#pipeline) directly with `Regex.Match`: skip ignore patterns until a pass advances nothing, keep the longest match, break ties by the lower pattern index, and count a match only if it starts at the offset. The lexer's tokens must equal the reference's in offset, length, and token id, including the final end-of-source or `NoMatch` symbol. On a `NoMatch` or end of source, the returned `Source` must stay at the symbol's offset.
+`Lexer_MatchesReferenceLexer` is a differential test. A naive reference lexer in the test applies the rules from [Architecture](Architecture#lexer) directly with `Regex.Match`: keep the longest match, break ties by the lower pattern index, and count a match only if it starts at the offset. The lexer's tokens must equal the reference's in offset, length, and token id, including the final end-of-source or `NoMatch` symbol. On a `NoMatch` or end of source, the returned `Source` must stay at the symbol's offset.
 
 `Lexer_StringPatternsLexLikeAnchoredRegexes` builds the vocabulary twice: once as Lexi builds it from strings and literals, and once from hand-written `\G` regexes. Both lexers must produce the same tokens, which checks how `Pattern` anchors string patterns.
 
