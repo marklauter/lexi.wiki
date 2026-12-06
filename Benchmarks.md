@@ -32,13 +32,15 @@ Superpower takes the first recognizer that matches, not the longest. The vocabul
 
 One `--job short` run on one development machine, December 2026. Each entry gives the mean time and the memory allocated per lex of the whole source.
 
-- No keywords: `Lexer` 964 µs, 0 B. Superpower 922 µs, 1.23 MB. `DfaLexer` 100 µs, 0 B.
-- 20 keywords as literals: `Lexer` 1,211 µs, 0 B. Superpower 989 µs, 1.10 MB. `DfaLexer` 100 µs, 0 B.
-- 60 keywords as literals: `Lexer` 1,686 µs, 0 B. Superpower 1,268 µs, 1.12 MB. `DfaLexer` 101 µs, 0 B.
-- 147 keywords as literals: `Lexer` 2,717 µs, 0 B. Superpower 1,985 µs, 1.17 MB. `DfaLexer` 101 µs, 0 B.
-- 20 keywords as regexes: `Lexer` 3,527 µs, 0 B. Superpower 2,851 µs, 1.30 MB. `DfaLexer` 100 µs, 0 B.
-- 60 keywords as regexes: `Lexer` 8,638 µs, 0 B. Superpower 4,522 µs, 1.30 MB. `DfaLexer` 100 µs, 0 B.
-- 147 keywords as regexes: `Lexer` 20,215 µs, 0 B. Superpower 9,799 µs, 1.30 MB. `DfaLexer` 99 µs, 0 B.
+| Keywords | Kind | Lexer | Lexer alloc | Superpower | Superpower alloc | DfaLexer | DfaLexer alloc |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 0 | - | 964 µs | 0 B | 922 µs | 1.23 MB | 100 µs | 0 B |
+| 20 | Literal | 1,211 µs | 0 B | 989 µs | 1.10 MB | 100 µs | 0 B |
+| 60 | Literal | 1,686 µs | 0 B | 1,268 µs | 1.12 MB | 101 µs | 0 B |
+| 147 | Literal | 2,717 µs | 0 B | 1,985 µs | 1.17 MB | 101 µs | 0 B |
+| 20 | Regex | 3,527 µs | 0 B | 2,851 µs | 1.30 MB | 100 µs | 0 B |
+| 60 | Regex | 8,638 µs | 0 B | 4,522 µs | 1.30 MB | 100 µs | 0 B |
+| 147 | Regex | 20,215 µs | 0 B | 9,799 µs | 1.30 MB | 99 µs | 0 B |
 
 Superpower's allocations trigger Gen2 collections because `Tokenize` builds the whole token list before it returns. `Lexer` and `DfaLexer` allocate nothing while lexing.
 
