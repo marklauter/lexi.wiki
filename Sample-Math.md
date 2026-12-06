@@ -1,4 +1,4 @@
-The Math sample parses arithmetic expressions into an expression tree and evaluates them. It exercises operator precedence and unary minus. It lives in [samples/Math](https://github.com/marklauter/lexi/tree/main/samples/Math): the `Math.Parsing` library, its tests, and the `Math.REPL` console app.
+The Math sample parses arithmetic expressions into an expression tree and evaluates them. It exercises operator precedence and unary minus. It lives in [samples/Math](https://github.com/msl-armory/lexi/tree/main/samples/Math): the `Math.Parsing` library, its tests, and the `Math.REPL` console app.
 
 ## Grammar
 
@@ -74,7 +74,7 @@ math:> 1e999
 
 ## Vocabulary
 
-From [ServiceCollectionExtensions.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/ServiceCollectionExtensions.cs):
+From [ServiceCollectionExtensions.cs](https://github.com/msl-armory/lexi/blob/main/samples/Math/Math.Parsing/ServiceCollectionExtensions.cs):
 
 ```csharp
 var builder = VocabularyBuilder
@@ -97,7 +97,7 @@ var builder = VocabularyBuilder
 
 - `1.5` matches both the integer pattern (`1`) and the floating-point pattern (`1.5`); the longer match wins ([Vocabulary](Vocabulary#choosing-between-matches)).
 - Operators and parentheses are [literals](Vocabulary#literal-patterns), so they need no escaping.
-- Operator and parenthesis token ids are their character codes, such as `ADD = '+'` (source: [TokenIds.cs](https://github.com/marklauter/lexi/blob/main/samples/Math/Math.Parsing/TokenIds.cs)).
+- Operator and parenthesis token ids are their character codes, such as `ADD = '+'` (source: [TokenIds.cs](https://github.com/msl-armory/lexi/blob/main/samples/Math/Math.Parsing/TokenIds.cs)).
 
 `AddParser` registers the `Lexer` as a singleton and `Parser` as transient.
 
@@ -176,4 +176,4 @@ An integer literal is parsed as a `long` magnitude before the sign is applied, s
 
 ## Expression tree
 
-The tree is built from records deriving from `Expression`: `Number`, `BinaryOperation`, `Group`, and `Negation` (source: [Expressions](https://github.com/marklauter/lexi/tree/main/samples/Math/Math.Parsing/Expressions)). `Evaluate()` returns a `double`. The records hold no console code; the REPL draws the tree.
+The tree is built from records deriving from `Expression`: `Number`, `BinaryOperation`, `Group`, and `Negation` (source: [Expressions](https://github.com/msl-armory/lexi/tree/main/samples/Math/Math.Parsing/Expressions)). `Evaluate()` returns a `double`. The records hold no console code; the REPL draws the tree.

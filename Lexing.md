@@ -1,4 +1,4 @@
-`Lexer.NextMatch` reads one token per call. The lexer keeps no offset between calls, so one `Lexer` instance can serve every parse. Each call takes a `Source` and returns the next one (source: [Lexer.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Lexer.cs)).
+`Lexer.NextMatch` reads one token per call. The lexer keeps no offset between calls, so one `Lexer` instance can serve every parse. Each call takes a `Source` and returns the next one (source: [Lexer.cs](https://github.com/msl-armory/lexi/blob/main/src/Lexi/Lexer.cs)).
 
 ## NextMatch
 
@@ -10,7 +10,7 @@ Each call skips ignored text, runs every match pattern at the offset, and return
 
 ## MatchResult
 
-`MatchResult` is a `readonly ref struct` with two fields (source: [MatchResult.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/MatchResult.cs)):
+`MatchResult` is a `readonly ref struct` with two fields (source: [MatchResult.cs](https://github.com/msl-armory/lexi/blob/main/src/Lexi/MatchResult.cs)):
 
 - `Symbol`: the symbol read.
 - `Source`: past the token on a match, at the offending character on a lex error, at the end on end of source.
@@ -19,7 +19,7 @@ As a ref struct, it cannot be stored in a class field, boxed, or held across `aw
 
 ## Symbol
 
-`Symbol` is a `readonly record struct` of `Offset`, `Length`, and `TokenId` (source: [Symbol.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Symbol.cs)). It holds no text, so symbols can be collected in a `List<Symbol>`, streamed, and compared by value.
+`Symbol` is a `readonly record struct` of `Offset`, `Length`, and `TokenId` (source: [Symbol.cs](https://github.com/msl-armory/lexi/blob/main/src/Lexi/Symbol.cs)). It holds no text, so symbols can be collected in a `List<Symbol>`, streamed, and compared by value.
 
 - `IsMatch`: true for a token: not `NoMatch`, not end of source, and `Length > 0`.
 - `IsEndOfSource`: true at the end of the source.
@@ -29,7 +29,7 @@ The constructor throws `ArgumentOutOfRangeException` for a negative offset or le
 
 ## Source
 
-`Source` is a `readonly ref struct` over a `ReadOnlySpan<char>` and an offset (source: [Source.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Source.cs)).
+`Source` is a `readonly ref struct` over a `ReadOnlySpan<char>` and an offset (source: [Source.cs](https://github.com/msl-armory/lexi/blob/main/src/Lexi/Source.cs)).
 
 - Constructors take a `string` or a `ReadOnlySpan<char>`, with an optional offset. A negative offset clamps to 0; a null string throws `ArgumentNullException`. `Source.FromString(string)` creates one at offset 0.
 - `Offset`: the current offset.

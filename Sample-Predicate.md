@@ -1,4 +1,4 @@
-The Predicate sample parses a small query language, `from <name> where <condition>`, into an expression tree. It lives in [samples/Predicate](https://github.com/marklauter/lexi/tree/main/samples/Predicate): the `Predicate.Parsing` library, its tests, and the `Predicate.REPL` console app. It exercises keywords, string literals, and logical operators; the [Math sample](Sample-Math) exercises operator precedence.
+The Predicate sample parses a small query language, `from <name> where <condition>`, into an expression tree. It lives in [samples/Predicate](https://github.com/msl-armory/lexi/tree/main/samples/Predicate): the `Predicate.Parsing` library, its tests, and the `Predicate.REPL` console app. It exercises keywords, string literals, and logical operators; the [Math sample](Sample-Math) exercises operator precedence.
 
 ## Grammar
 
@@ -110,7 +110,7 @@ predicate:> from Address where City = 1 skip -1
 
 ## Vocabulary
 
-From [ServiceCollectionExtensions.cs](https://github.com/marklauter/lexi/blob/main/samples/Predicate/Predicate.Parsing/ServiceCollectionExtensions.cs):
+From [ServiceCollectionExtensions.cs](https://github.com/msl-armory/lexi/blob/main/samples/Predicate/Predicate.Parsing/ServiceCollectionExtensions.cs):
 
 ```csharp
 var builder = VocabularyBuilder
@@ -161,7 +161,7 @@ var builder = VocabularyBuilder
 
 ## Expression tree
 
-`Parse` returns a `Statement`: the `From` identifier, the `Predicate` expression, and `Skip` and `Take` as `int?` (source: [Expressions](https://github.com/marklauter/lexi/tree/main/samples/Predicate/Predicate.Parsing/Expressions)). The predicate is built from:
+`Parse` returns a `Statement`: the `From` identifier, the `Predicate` expression, and `Skip` and `Take` as `int?` (source: [Expressions](https://github.com/msl-armory/lexi/tree/main/samples/Predicate/Predicate.Parsing/Expressions)). The predicate is built from:
 
 - `LogicalExpression`: `And` or `Or` over two expressions.
 - `ComparisonExpression`: an `Identifier`, a comparison operator, and a literal.

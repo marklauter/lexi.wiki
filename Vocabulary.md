@@ -1,4 +1,4 @@
-A vocabulary is the set of match patterns and ignore patterns a `Lexer` uses. `VocabularyBuilder` collects them and builds the lexer (source: [VocabularyBuilder.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/VocabularyBuilder.cs), [Pattern.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/Pattern.cs)).
+A vocabulary is the set of match patterns and ignore patterns a `Lexer` uses. `VocabularyBuilder` collects them and builds the lexer (source: [VocabularyBuilder.cs](https://github.com/msl-armory/lexi/blob/main/src/Lexi/VocabularyBuilder.cs), [Pattern.cs](https://github.com/msl-armory/lexi/blob/main/src/Lexi/Pattern.cs)).
 
 ```csharp
 var lexer = VocabularyBuilder
@@ -83,7 +83,7 @@ Separate patterns such as `">"` and `">="` can be registered in any order. Withi
 
 ## CommonPatterns
 
-`CommonPatterns` holds source-generated regexes, each anchored with `\G` and built with `ExplicitCapture | Compiled | Singleline | CultureInvariant` (source: [CommonPatterns.cs](https://github.com/marklauter/lexi/blob/main/src/Lexi/CommonPatterns.cs)).
+`CommonPatterns` holds source-generated regexes, each anchored with `\G` and built with `ExplicitCapture | Compiled | Singleline | CultureInvariant` (source: [CommonPatterns.cs](https://github.com/msl-armory/lexi/blob/main/src/Lexi/CommonPatterns.cs)).
 
 - `Identifier()`: an ASCII letter or underscore, then word characters.
 - `IntegerLiteral()`: `-?\d+`.

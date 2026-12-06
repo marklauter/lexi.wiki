@@ -2,7 +2,7 @@ For contributors: building Lexi, the analyzer gates, and releases.
 
 ## Building
 
-`global.json` pins the .NET SDK to 10.0.404 with roll-forward disabled. Every project targets `net10.0` with C# 14. `Lexi.slnx` holds the library ([src/Lexi](https://github.com/marklauter/lexi/tree/main/src/Lexi)), its tests ([tests/Lexi.Tests](https://github.com/marklauter/lexi/tree/main/tests/Lexi.Tests)), and both samples with their tests.
+`global.json` pins the .NET SDK to 10.0.404 with roll-forward disabled. Every project targets `net10.0` with C# 14. `Lexi.slnx` holds the library ([src/Lexi](https://github.com/msl-armory/lexi/tree/main/src/Lexi)), its tests ([tests/Lexi.Tests](https://github.com/msl-armory/lexi/tree/main/tests/Lexi.Tests)), and both samples with their tests.
 
 ```console
 dotnet build Lexi.slnx
@@ -14,7 +14,7 @@ The library sets `IsAotCompatible` and `IsTrimmable`.
 
 ## Analyzers
 
-[Directory.Build.props](https://github.com/marklauter/lexi/blob/main/Directory.Build.props) applies to every project, samples included:
+[Directory.Build.props](https://github.com/msl-armory/lexi/blob/main/Directory.Build.props) applies to every project, samples included:
 
 - `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`, and `Nullable` enabled.
 - `AnalysisMode` `All` and `AnalysisLevel` `latest-all`.
@@ -27,4 +27,4 @@ The library sets `IsAotCompatible` and `IsTrimmable`.
 
 ## Releases
 
-[dotnet.publish.yml](https://github.com/marklauter/lexi/blob/main/.github/workflows/dotnet.publish.yml) runs when a GitHub release is published. It tests, then packs with the version from the release tag, a leading `v` removed. It pushes to nuget.org through NuGet trusted publishing (OIDC), so no API key is stored.
+[dotnet.publish.yml](https://github.com/msl-armory/lexi/blob/main/.github/workflows/dotnet.publish.yml) runs when a GitHub release is published. It tests, then packs with the version from the release tag, a leading `v` removed. It pushes to nuget.org through NuGet trusted publishing (OIDC), so no API key is stored.
