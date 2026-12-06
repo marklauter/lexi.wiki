@@ -3,7 +3,7 @@ The Math sample parses arithmetic expressions into an expression tree and evalua
 ## Grammar
 
 ```ebnf
-(* Whitespace and line breaks are ignored. *)
+(* Whitespace and line breaks are trivia: the lexer returns them and the parser skips them. *)
 expression = term ;
 term       = factor , { ( "+" | "-" ) , factor } ;
 factor     = value , { ( "*" | "/" | "%" ) , value } ;
@@ -91,19 +91,37 @@ var builder = VocabularyBuilder
     .Literal("%", TokenIds.MODULUS)
     .Literal("(", TokenIds.OPEN_PARENTHESIS)
     .Literal(")", TokenIds.CLOSE_PARENTHESIS)
-    .Ignore(CommonPatterns.Whitespace())
-    .Ignore(CommonPatterns.NewLine());
+    .Regex(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE);
 ```
 
 - `1.5` matches both the integer pattern (`1`) and the floating-point pattern (`1.5`); the longer match wins ([Vocabulary](Vocabulary#choosing-between-matches)).
 - Operators and parentheses are [literals](Vocabulary#literal-patterns), so they need no escaping.
+- Whitespace, line breaks included, is a token, `WHITE_SPACE = 0`. The parser skips it; see [Parser](#parser).
 - Operator and parenthesis token ids are their character codes, such as `ADD = '+'` (source: [TokenIds.cs](https://github.com/msl-armory/lexi/blob/main/samples/Math/Math.Parsing/TokenIds.cs)).
 
 `AddParser` registers the `Lexer` as a singleton and `Parser` as transient.
 
 ## Parser
 
-`Parser` is recursive descent, one method per grammar rule. `ParseTerm`, `ParseFactor`, and `ParseValue` take the `Source` to start from and return a `ParseResult`, a ref struct that pairs the parsed `Expression` with the [`MatchResult`](Lexing#matchresult) of its last token. `Parse` returns the `Expression`, and `ParseNumber` returns a `Number`. `ParseTerm` and `ParseFactor` read one token ahead to find an operator. When the token is not one they handle, they return the earlier `MatchResult`, and the caller lexes that token again. `ParseTerm` builds a left-associative chain of `+` and `-`:
+`Parser` is recursive descent, one method per grammar rule. It reads tokens through `Next`, which calls `NextMatch` and steps over whitespace, since the lexer returns every match:
+
+```csharp
+// Whitespace is trivia: the lexer returns it, the parser steps over it.
+private MatchResult Next(Source source)
+{
+    var matchResult = lexer.NextMatch(source);
+    while (matchResult.Symbol.TokenId == TokenIds.WHITE_SPACE)
+    {
+        matchResult = lexer.NextMatch(matchResult);
+    }
+
+    return matchResult;
+}
+
+private MatchResult Next(MatchResult matchResult) => Next(matchResult.Source);
+```
+
+`ParseTerm`, `ParseFactor`, and `ParseValue` take the `Source` to start from and return a `ParseResult`, a ref struct that pairs the parsed `Expression` with the [`MatchResult`](Lexing#matchresult) of its last token. `Parse` returns the `Expression`, and `ParseNumber` returns a `Number`. `ParseTerm` and `ParseFactor` read one token ahead to find an operator. When the token is not one they handle, they return the earlier `MatchResult`, and the caller reads that token again. `ParseTerm` builds a left-associative chain of `+` and `-`:
 
 ```csharp
 private ParseResult ParseTerm(Source script)
@@ -111,7 +129,7 @@ private ParseResult ParseTerm(Source script)
     var left = ParseFactor(script);
 
     var matchResult = left.MatchResult;
-    matchResult = lexer.NextMatch(matchResult);
+    matchResult = Next(matchResult);
 
     while (matchResult.Symbol.IsOperator()
         && matchResult.Symbol.IsTerm())
@@ -125,7 +143,7 @@ private ParseResult ParseTerm(Source script)
             matchResult.Symbol.TokenId),
             right.MatchResult);
 
-        matchResult = lexer.NextMatch(right.MatchResult);
+        matchResult = Next(right.MatchResult);
     }
 
     return left;
@@ -139,14 +157,14 @@ private ParseResult ParseTerm(Source script)
 ```csharp
 private ParseResult ParseValue(Source source)
 {
-    var matchResult = lexer.NextMatch(source);
+    var matchResult = Next(source);
 
     // Unary minus: fold a run of signs into one, in a loop, so a long run can't exhaust the stack.
     var negative = false;
     while (matchResult.Symbol.TokenId == TokenIds.SUBTRACT)
     {
         negative = !negative;
-        matchResult = lexer.NextMatch(matchResult);
+        matchResult = Next(matchResult);
     }
 
     if (matchResult.Symbol.IsNumericLiteral())
@@ -158,7 +176,7 @@ private ParseResult ParseValue(Source source)
     {
         var term = ParseTerm(matchResult.Source);
 
-        matchResult = lexer.NextMatch(term.MatchResult);
+        matchResult = Next(term.MatchResult);
         if (matchResult.Symbol.IsCloseCircumfixDelimiter())
         {
             Expression group = new Group(term.Expression);

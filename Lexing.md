@@ -1,4 +1,4 @@
-`Lexer.NextMatch` reads one token per call. The lexer keeps no offset between calls, so one `Lexer` instance can serve every parse. Each call takes a `Source` and returns the next one (source: [Lexer.cs](https://github.com/msl-armory/lexi/blob/main/src/Lexi/Lexer.cs)).
+`NextMatch` reads one token per call. `Lexer` and `DfaLexer` both implement it through `ILexer`, and everything on this page applies to both. A lexer keeps no offset between calls, so one instance can serve every parse, from any number of threads. Each call takes a `Source` and returns the next one (source: [ILexer.cs](https://github.com/msl-armory/lexi/blob/main/src/Lexi/ILexer.cs)).
 
 ## NextMatch
 
@@ -6,7 +6,7 @@
 - `NextMatch(Source source)` lexes from `source.Offset`.
 - `NextMatch(MatchResult matchResult)` continues from `matchResult.Source`.
 
-Each call skips ignored text, runs every match pattern at the offset, and returns the winning match; see [Vocabulary](Vocabulary#choosing-between-matches).
+Each call returns the longest match at the offset; see [Vocabulary](Vocabulary#choosing-between-matches). Whitespace and comments come back as tokens like any other, and the caller skips the ones it does not need; see [Vocabulary](Vocabulary#whitespace-and-comments).
 
 ## MatchResult
 
@@ -67,11 +67,11 @@ foreach (var symbol in symbols)
 
 ## End of source
 
-At the end, the symbol's `TokenId` is `Pattern.EndOfSource`, its `Length` is 0, and its `Offset` is the end offset, or the source's offset if that is already past the end. The lexer also returns end of source when only ignored text remains, such as trailing whitespace. Calling `NextMatch` again returns end of source again.
+At the end, the symbol's `TokenId` is `Pattern.EndOfSource`, its `Length` is 0, and its `Offset` is the end offset, or the source's offset if that is already past the end. Trailing whitespace is a token of its own, returned before end of source. Calling `NextMatch` again returns end of source again.
 
 ## Lex errors
 
-A lex error occurs when no match pattern matches at the offset. The lexer returns a `NoMatch` symbol: its `TokenId` is `Pattern.NoMatch`, its `Length` is 1, and its `Offset` is the offending character. The returned `Source` stays on that character, so the next `NextMatch` returns the same error. To skip the character and continue:
+A lex error occurs when no pattern matches at the offset. The lexer returns a `NoMatch` symbol: its `TokenId` is `Pattern.NoMatch`, its `Length` is 1, and its `Offset` is the offending character. The returned `Source` stays on that character, so the next `NextMatch` returns the same error. To skip the character and continue:
 
 ```csharp
 if (result.Symbol.Is(Pattern.NoMatch))

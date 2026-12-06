@@ -3,7 +3,7 @@ The Predicate sample parses a small query language, `from <name> where <conditio
 ## Grammar
 
 ```ebnf
-(* Keywords are case-insensitive. Whitespace and line breaks are ignored. *)
+(* Keywords are case-insensitive. Whitespace and line breaks are trivia: the lexer returns them and the parser skips them. *)
 statement   = "from" , identifier , "where" , logical_or ,
               [ "skip" , count ] , [ "take" , count ] ;
 logical_or  = logical_and , { ( "or" | "||" ) , logical_and } ;
@@ -149,13 +149,13 @@ var builder = VocabularyBuilder
     .Literal("<", TokenIds.LESS_THAN)
     .Literal("<=", TokenIds.LESS_THAN_OR_EQUAL)
     .Literal("!=", TokenIds.NOT_EQUAL)
-    .Ignore(CommonPatterns.Whitespace())
-    .Ignore(CommonPatterns.NewLine());
+    .Regex(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE);
 ```
 
 - Keywords, operators, and parentheses are [literals](Vocabulary#literal-patterns); `and|&&` becomes two literals with one token id. Only identifiers and literal values use regex.
 - [`IgnoreCase`](Vocabulary#regex-options) makes the literals case-insensitive, so `"from"` matches `FROM`. The `CommonPatterns` regexes keep their own options.
 - Every keyword and operator word is registered before `Identifier`, so it wins a tie on length; see [Vocabulary](Vocabulary#choosing-between-matches).
+- Whitespace, line breaks included, is a token, `WHITE_SPACE = 0`, which the parser skips.
 - `>` and `>=` are separate patterns; the longer match wins, so their order does not matter.
 - The numeric literals come from `CommonPatterns` and keep their leading minus, so `-5` is one literal. The grammar has no arithmetic, so minus never needs to be an operator. A negative `skip` or `take` count lexes as an integer and the parser rejects it.
 
@@ -170,4 +170,4 @@ var builder = VocabularyBuilder
 
 ## Parser
 
-`Parser` is recursive descent. `Parse` reads the `from` and `where` clauses, calls `ParseLogicalOr` for the condition, then reads the optional counts with `ParseCount`. `ParseLogicalOr`, `ParseLogicalAnd`, `ParseComparison`, and `ParseGroup` follow the grammar rules. As in the Math sample, each rule method returns a `ParseResult` that pairs the parsed expression with the `MatchResult` of its last token, and the caller continues from that `MatchResult`.
+`Parser` is recursive descent. `Parse` reads the `from` and `where` clauses, calls `ParseLogicalOr` for the condition, then reads the optional counts with `ParseCount`. `ParseLogicalOr`, `ParseLogicalAnd`, `ParseComparison`, and `ParseGroup` follow the grammar rules. As in the Math sample, each rule method returns a `ParseResult` that pairs the parsed expression with the `MatchResult` of its last token, and the caller continues from that `MatchResult`. Every rule reads tokens through `Next`, which steps over `WHITE_SPACE` tokens, as in the [Math sample](Sample-Math#parser).

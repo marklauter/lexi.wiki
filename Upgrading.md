@@ -108,3 +108,41 @@ Breaking and behavior changes between major versions, oldest first.
 
 - A reserved token id throws `ArgumentOutOfRangeException` with `ParamName` `"tokenId"`. In v3 the message text was passed as the parameter name.
 - `Source.Remaining()` returns an empty string when `Offset` is past the end. v3 threw `ArgumentOutOfRangeException`.
+
+## v4 to v5
+
+### Ignore patterns removed
+
+- The lexer no longer skips text. `VocabularyBuilder.Ignore(string)`, `Ignore(Regex)`, `Ignore(Pattern[])`, `IgnoreLiteral(string)`, and the obsolete `Ignore(string, uint)` and `Ignore(Regex, uint)` are removed. The `Lexer` constructor takes one `Pattern[]`, no longer match and ignore arrays.
+- Register whitespace and comments as tokens with an id of your choosing, and skip that id where you read tokens. See [Vocabulary](Vocabulary#whitespace-and-comments).
+
+  ```csharp
+  // v4
+  .Ignore(CommonPatterns.Whitespace())
+
+  // v5
+  .Regex(CommonPatterns.Whitespace(), TokenIds.WHITE_SPACE)
+  ```
+
+  ```csharp
+  private MatchResult Next(Source source)
+  {
+      var matchResult = lexer.NextMatch(source);
+      while (matchResult.Symbol.TokenId == TokenIds.WHITE_SPACE)
+      {
+          matchResult = lexer.NextMatch(matchResult);
+      }
+
+      return matchResult;
+  }
+  ```
+
+### Lexer behavior
+
+- Whitespace and comments now compete with other patterns under the longest-match rule. In v4, ignore patterns ran first, so `IgnoreLiteral("rem")` skipped the start of `remainder`. In v5, a `rem` pattern and an identifier pattern both match there, and the longer identifier wins.
+- Trailing whitespace is returned as a token before end of source. In v4, `NextMatch` returned end of source when only ignored text remained.
+
+### New
+
+- `VocabularyBuilder.BuildDfa()` and `new DfaLexer(Pattern[])` compile the vocabulary into one state machine; see [Vocabulary](Vocabulary#building-a-lexer).
+- `ILexer` declares the three `NextMatch` overloads. `Lexer` and `DfaLexer` implement it.

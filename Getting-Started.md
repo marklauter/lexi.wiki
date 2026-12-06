@@ -15,12 +15,13 @@ A [token id](Vocabulary#token-ids) is a `uint` you choose. Give each token a con
 ```csharp
 using Lexi;
 
+const uint Space = 0;
 const uint Number = 1;
 const uint Identifier = 2;
 const uint Plus = 3;
 ```
 
-Register a pattern for each token with `VocabularyBuilder`, and an ignore pattern for the whitespace between tokens:
+Register a pattern for each token with `VocabularyBuilder`. Whitespace is a token too:
 
 ```csharp
 var lexer = VocabularyBuilder
@@ -28,11 +29,11 @@ var lexer = VocabularyBuilder
     .Regex(@"\d+", Number)
     .Regex(CommonPatterns.Identifier(), Identifier)
     .Literal("+", Plus)
-    .Ignore(CommonPatterns.Whitespace())
+    .Regex(CommonPatterns.Whitespace(), Space)
     .Build();
 ```
 
-`Regex` takes a regex string or a `Regex`. `Literal` matches its text exactly. [`CommonPatterns`](Vocabulary#commonpatterns) supplies ready-made regexes for identifiers, numbers, strings, and whitespace. `Build` returns the `Lexer`.
+`Regex` takes a regex string or a `Regex`. `Literal` matches its text exactly. [`CommonPatterns`](Vocabulary#commonpatterns) supplies ready-made regexes for identifiers, numbers, strings, and whitespace. `Build` returns a `Lexer`. `BuildDfa` returns a `DfaLexer`, which compiles the vocabulary into one state machine; see [Vocabulary](Vocabulary#building-a-lexer).
 
 ## Lex to end of source
 
@@ -48,7 +49,11 @@ while (!result.Symbol.IsEndOfSource)
         break;
     }
 
-    Console.WriteLine($"{result.Symbol.TokenId} '{result.Source.ReadSymbol(in result.Symbol)}'");
+    if (result.Symbol.TokenId != Space)
+    {
+        Console.WriteLine($"{result.Symbol.TokenId} '{result.Source.ReadSymbol(in result.Symbol)}'");
+    }
+
     result = lexer.NextMatch(result);
 }
 ```
@@ -61,7 +66,7 @@ Run it:
 1 '42'
 ```
 
-A [`Symbol`](Lexing#symbol) holds the token's offset, length, and token id. `ReadSymbol` returns the token's text as a slice of the input.
+The lexer returns every match, whitespace included, and the loop skips the `Space` tokens. Which tokens to skip is the caller's choice. A [`Symbol`](Lexing#symbol) holds the token's offset, length, and token id. `ReadSymbol` returns the token's text as a slice of the input.
 
 ## See a lex error
 
