@@ -30,7 +30,7 @@ Superpower takes the first recognizer that matches, not the longest. The vocabul
 
 ## Results
 
-One `--job short` run on one development machine, December 2026. Each entry gives the mean time and the memory allocated per lex of the whole source.
+One `--job short` run on one development machine, December 2026. Each row gives the mean time and the memory allocated per lex of the whole source.
 
 | Keywords | Kind | Lexer | Lexer alloc | Superpower | Superpower alloc | DfaLexer | DfaLexer alloc |
 |---:|---|---:|---:|---:|---:|---:|---:|
